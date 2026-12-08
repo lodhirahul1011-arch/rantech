@@ -1,0 +1,51 @@
+import type { SectionFields } from "@/lib/admin/page-schemas";
+const groups = [
+ { name: "IT Services & Software Development", link: "/services", features: [
+ ["Custom applications", "Built around your workflow", "Turn your daily processes into software designed around how your business works."],
+ ["Business websites", "A stronger digital first impression", "Present your services clearly with responsive pages that help visitors take the next step."],
+ ["CRM solutions", "Keep every customer conversation connected", "Organize enquiries, customer details and follow-ups in a workspace your team can use."],
+ ["CMS dashboards", "Keep your content in your hands", "Update pages, images and business information through a practical admin workspace."],
+ ["Business dashboards", "See what needs your attention", "Bring the information your team uses into clear views that support everyday decisions."],
+ ["System integrations", "Make your tools work together", "Connect the systems in your workflow and reduce repeated data entry."],
+ ["User experience design", "Make complex tasks feel simpler", "Design useful journeys, readable screens and straightforward actions for your users."],
+ ["Roles and access", "The right access for each teammate", "Plan permissions and account access around the responsibilities inside your business."],
+ ["Launch and ongoing support", "A practical path beyond delivery", "Prepare for release, guide your team and agree on support for the next stage."],
+ ]},
+ { name: "Digital Marketing & Lead Generation", link: "/services", features: [
+ ["Audience strategy", "Start with the people you want to reach", "Understand your audience and shape a message around the problems your business solves."],
+ ["Campaign planning", "Give every campaign a clear purpose", "Connect your goals, channels, creative work and next steps in a practical campaign plan."],
+ ["Creative content", "Give your message a consistent voice", "Develop campaign copy and visual ideas that explain your offer clearly."],
+ ["Search advertising", "Meet people looking for solutions", "Plan search campaigns around relevant intent, useful landing pages and measurable enquiries."],
+ ["Social campaigns", "Build connections where people spend time", "Create a consistent campaign presence on the channels relevant to your customers."],
+ ["Landing pages", "Turn interest into a clear next step", "Give each campaign a focused page with useful information and a straightforward enquiry path."],
+ ["Lead capture", "Keep new enquiries organized", "Build practical forms and enquiry journeys that capture the information your team needs."],
+ ["Follow-up workflows", "Help your team continue the conversation", "Organize new leads and plan timely follow-ups around your sales process."],
+ ["Campaign reporting", "Understand what to improve next", "Review campaign activity and enquiry quality to guide your next set of decisions."],
+ ]},
+ { name: "SEO & Local Business Optimization", link: "/services", features: [
+ ["Website SEO audit", "Understand your starting point", "Review your website to identify search, content and usability improvements worth prioritizing."],
+ ["Keyword research", "Answer the questions customers ask", "Explore relevant searches and map useful topics to your services and audience."],
+ ["On-page optimization", "Make each page easier to understand", "Improve page structure, titles and content around the purpose of each page."],
+ ["Local business profiles", "Help nearby customers find you", "Organize your local business presence with useful information and clear service details."],
+ ["Business listings", "Keep your details consistent", "Review the business information customers encounter across relevant directories."],
+ ["Technical SEO", "Support a healthier website foundation", "Address crawlability, page performance and structural issues that affect discovery."],
+ ["Local content", "Speak to your community", "Create helpful content around your location, services and the needs of local customers."],
+ ["Reputation support", "Make feedback part of your presence", "Plan practical review-request and response workflows around real customer experiences."],
+ ["Ongoing review", "Keep learning as your business grows", "Review search visibility and useful site activity to choose your next improvements."],
+ ]},
+ { name: "Global & International Hiring Support", link: "/hiring", features: [
+ ["Role planning", "Get clear on the person you need", "Define responsibilities, expectations and the skills that matter for your next hire."],
+ ["Talent sourcing", "Connect your role with relevant people", "Support candidate discovery around the requirements and locations of your opening."],
+ ["Candidate screening", "Bring focus to your shortlist", "Organize initial screening around the experience and capabilities your role needs."],
+ ["Interview coordination", "Keep the hiring conversation moving", "Coordinate interview steps and help candidates and teams stay informed."],
+ ["International coordination", "Support conversations across borders", "Help organize recruitment communication across locations and time zones."],
+ ["Staffing support", "Plan for your changing team needs", "Discuss staffing requirements and organize a hiring approach around your business priorities."],
+ ["Onboarding coordination", "Prepare for a smoother first step", "Coordinate agreed onboarding information and the handover into your team."],
+ ["Hiring pipeline", "Keep the process visible", "Track candidate stages and next actions so hiring decisions have a clearer context."],
+ ["Candidate communication", "Give every conversation a clear next step", "Support consistent updates between candidates and your hiring team."],
+ ]},
+];
+export const initialHomeServiceFeatures: SectionFields & { order: number } = {
+ type: "service-features", title: "Built to simplify every part of", subtitle: "Your growing business.", body: "Explore nine capabilities for each of our four services. Choose what your business needs next, from smarter software to stronger visibility and the right people.", image: "", visible: true, order: 3, highlights: ["SERVICE CAPABILITIES"], items: [], buttons: [],
+ featureGroups: groups.map(group => ({ name: group.name, features: group.features.map(([title, subtitle, body]) => ({ title, subtitle, body, image: "", imageAlt: title + " illustrative preview", buttons: [{ label: "Explore this service", href: group.link, variant: "primary" as const }, { label: "Talk to our team", href: "/contact", variant: "secondary" as const }] })) })),
+};

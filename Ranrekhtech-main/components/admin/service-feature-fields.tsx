@@ -1,0 +1,29 @@
+"use client";
+import { useState } from "react";
+import type { SectionFields } from "@/lib/admin/page-schemas";
+import type { ServiceFeatureGroups } from "@/lib/home/service-features";
+import { initialHomeServiceFeatures } from "@/lib/home/service-features-seed";
+import { adminRequest } from "@/lib/admin/content-client";
+import { editorInput as input, editorSecondary as secondary } from "./editor-styles";
+export function ServiceFeatureFields({ form, change, onUploading }: { form: SectionFields; change: (v: Partial<SectionFields>) => void; onUploading: (v: boolean) => void }) {
+  const [service, setService] = useState(0), [feature, setFeature] = useState(0), [error, setError] = useState("");
+  const groups = form.featureGroups ?? [];
+  const group = groups[service], selected = group?.features[feature];
+  if (!group || !selected) return <p>Add the service feature template first.</p>;
+  const update = (value: Partial<ServiceFeatureGroups[number]["features"][number]>) => change({ featureGroups: groups.map((g, i) => i === service ? { ...g, features: g.features.map((f, j) => j === feature ? { ...f, ...value } : f) } : g) });
+  async function upload(file?: File) { if (!file) return; onUploading(true); setError(""); try { const body = new FormData(); body.set("file", file); const result = await adminRequest<{ url: string }>("/api/admin/media/image", "POST", body); update({ image: result.url }); } catch (e) { setError(e instanceof Error ? e.message : "Upload failed."); } finally { onUploading(false); } }
+  const move = (direction: number) => { const features = [...group.features]; [features[feature], features[feature + direction]] = [features[feature + direction], features[feature]]; change({ featureGroups: groups.map((g, i) => i === service ? { ...g, features } : g) }); setFeature(feature + direction); };
+  return <div className="space-y-5">
+    <p className="text-sm text-muted">Choose a service, then edit one of its nine features. Heading lines and introduction use the section fields above. Empty images show an illustrative feature graphic.</p>
+    {error && <p role="alert" className="text-red-600">{error}</p>}
+    <label className="block text-sm">Eyebrow label<input aria-label="Eyebrow label" className={input} value={form.highlights[0] ?? ""} onChange={e => change({ highlights: [e.target.value] })} /></label>
+    <label className="block text-sm">Edit service group<select aria-label="Edit service group" className={input} value={service} onChange={e => { setService(Number(e.target.value)); setFeature(0); }}>{groups.map((g, i) => <option key={i} value={i}>{g.name}</option>)}</select></label>
+    <label className="block text-sm">Service group name<input aria-label="Service group name" className={input} value={group.name} onChange={e => change({ featureGroups: groups.map((g, i) => i === service ? { ...g, name: e.target.value } : g) })} /></label>
+    <label className="block text-sm">Edit feature<select aria-label="Edit feature" className={input} value={feature} onChange={e => setFeature(Number(e.target.value))}>{group.features.map((f, i) => <option key={i} value={i}>{String(i + 1).padStart(2, "0")} - {f.title}</option>)}</select></label>
+    {([{ key: "title", label: "Feature title" }, { key: "subtitle", label: "Feature subtitle" }, { key: "body", label: "Feature description" }, { key: "image", label: "Feature image path" }, { key: "imageAlt", label: "Feature image description" }] as const).map(({ key, label }) => <label key={key} className="block text-sm">{label}<textarea aria-label={label} rows={key === "body" ? 5 : 1} className={input} value={selected[key]} onChange={e => update({ [key]: e.target.value })} /></label>)}
+    <label className="block text-sm">Upload feature image<input aria-label="Upload feature image" type="file" accept="image/png,image/jpeg,image/webp" className={input} onChange={e => { void upload(e.target.files?.[0]); e.target.value = ""; }} /></label>
+    {selected.buttons.map((button, index) => <div key={index} className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Feature button {index + 1} text<input aria-label={"Feature button " + (index + 1) + " text"} className={input} value={button.label} onChange={e => update({ buttons: selected.buttons.map((b, i) => i === index ? { ...b, label: e.target.value } : b) })} /></label><label className="text-sm">Feature button {index + 1} link<input aria-label={"Feature button " + (index + 1) + " link"} className={input} value={button.href} onChange={e => update({ buttons: selected.buttons.map((b, i) => i === index ? { ...b, href: e.target.value } : b) })} /></label><button type="button" className={secondary} onClick={() => update({ buttons: selected.buttons.filter((_, i) => i !== index) })}>Remove feature button {index + 1}</button></div>)}
+    <button type="button" className={secondary} disabled={selected.buttons.length >= 2} onClick={() => update({ buttons: [...selected.buttons, { label: "", href: "", variant: selected.buttons.length ? "secondary" : "primary" }] })}>Add feature button</button>
+    <div className="flex flex-wrap gap-2"><button type="button" className={secondary} disabled={feature === 0} onClick={() => move(-1)}>Move feature up</button><button type="button" className={secondary} disabled={feature === 8} onClick={() => move(1)}>Move feature down</button><button type="button" className={secondary} disabled={groups.length <= 1} onClick={() => { change({ featureGroups: groups.filter((_, i) => i !== service) }); setService(0); setFeature(0); }}>Remove service group</button><button type="button" className={secondary} disabled={groups.length >= 8} onClick={() => { change({ featureGroups: [...groups, structuredClone(initialHomeServiceFeatures.featureGroups![0])] }); setService(groups.length); setFeature(0); }}>Add service group</button></div>
+  </div>;
+}
