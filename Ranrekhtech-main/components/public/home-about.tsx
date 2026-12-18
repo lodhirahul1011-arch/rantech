@@ -2,7 +2,7 @@ import Image from "next/image";
 import type { PublicHomeData } from "@/lib/home/store";
 export function HomeAbout({ section }: { section: NonNullable<PublicHomeData["about"]> }) {
   const [intro, journey, badge] = section.items;
-  return <section className="home-about" aria-labelledby="home-about-title">
+  return <section id="about" className="home-about" aria-labelledby="home-about-title">
     <div className="home-about-inner">
       <header className="home-about-heading">
         {intro?.title && <p className="home-about-eyebrow">{intro.title}</p>}

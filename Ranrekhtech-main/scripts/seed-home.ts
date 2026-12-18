@@ -18,7 +18,29 @@ async function main() {
   await mongoose.connection.transaction(async session => {
     let settings = await SiteSettingsModel.findById("global").session(session);
     if (!settings) {
-      settings = new SiteSettingsModel({ companyName: "RanRek Technologies", ...initialHome.branding });
+      settings = new SiteSettingsModel({
+        companyName: "RanRek Technologies",
+        ...initialHome.branding,
+        email: "info.ranrekhtech@gmail.com",
+        phone: "+91 79742 66346",
+        address: "Krishak Nagar Karond Bhopal Mp 462038",
+        whatsapp: "+917974266346",
+        socialLinks: [
+          { platform: "Instagram", url: "https://www.instagram.com/lodhi2449" },
+          { platform: "Twitter/X", url: "https://x.com/RanRekTechnolo" },
+          { platform: "WhatsApp", url: "https://wa.me/917974266346" },
+        ],
+      });
+      await settings.save({ session });
+    } else {
+      settings.email = "info.ranrekhtech@gmail.com";
+      settings.phone = "+91 79742 66346";
+      settings.whatsapp = "+917974266346";
+      settings.socialLinks = [
+        { platform: "Instagram", url: "https://www.instagram.com/lodhi2449" },
+        { platform: "Twitter/X", url: "https://x.com/RanRekTechnolo" },
+        { platform: "WhatsApp", url: "https://wa.me/917974266346" },
+      ];
       await settings.save({ session });
     }
     if (!settings.logo || !settings.favicon || !settings.tagline) {

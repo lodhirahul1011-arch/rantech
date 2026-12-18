@@ -15,7 +15,7 @@ export const initialHome: HomeEditorData = {
   seoDescription: "Custom software, digital marketing, SEO and global hiring support to help your business move forward.",
   branding: { logo: "/logo.png", favicon: "/favicon.ico", tagline: "Rooted in Values. Driven by Technology." },
   navigation: { visible: true, items: [
-    { title: "Home", link: "/" }, { title: "About Us", link: "/about" }, { title: "Services", link: "/services" },
+    { title: "Home", link: "/" }, { title: "About Us", link: "/#about" }, { title: "Services", link: "/services" },
     { title: "Blogs", link: "/blog" }, { title: "Career", link: "/hiring" }, { title: "Offers", link: "/offers" }, { title: "Contact Us", link: "/contact" },
   ] },
   ticker: { visible: true, title: "A little more possibility.", button: { label: "Explore offers", href: "/offers", variant: "link" } },

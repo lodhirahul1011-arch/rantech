@@ -4,9 +4,10 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import emailjs from "@emailjs/browser";
 import type { PublicHomeData } from "@/lib/home/store";
+import { initialHomeFooter } from "@/lib/home/end-seed";
 import type { PublicPageData, PublicHiringPost } from "@/lib/home/public-page-store";
 import { AgencyServicesSection } from "./agency-services-section";
-import { SocialLinks } from "./social-links";
+import { HomeFooter } from "./home-footer";
 
 type DetailPageProps = {
   slug: string;
@@ -17,27 +18,19 @@ type DetailPageProps = {
 };
 
 export function DetailFooter({ home }: { home: PublicHomeData | null }) {
-  const socialLinks = home?.socialLinks.length ? home.socialLinks : [
-    { platform: "Instagram", url: "https://www.instagram.com/lodhi2449" },
-    { platform: "Twitter/X", url: "https://x.com/RanRekTechnolo" },
-    { platform: "WhatsApp", url: "https://wa.me/917692937264" },
-  ];
-  const contact = {
-    email: home?.contact.email || "lodhirahul7002@gmail.com",
-    phone: home?.contact.phone || "+91 7692937264",
-    address: home?.contact.address || "Krishak Nagar Karond Bhopal Mp 462038",
-  };
-  return <footer className="detail-footer" aria-label="RanRek Technologies footer">
-    <div className="detail-footer-inner">
-      <div className="detail-footer-brand"><Link href="/">RanRek Technologies</Link><p>Rooted in Values. Driven by Technology. A connected team for software, digital growth and global hiring.</p><SocialLinks links={socialLinks} label="RanRek social media" /></div>
-      <div className="detail-footer-contact">
-        <a href={`mailto:${contact.email}`}>{contact.email}</a>
-        <a href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}>{contact.phone}</a>
-        <address>{contact.address}</address>
-      </div>
-      <p className="detail-footer-copy">Copyright {new Date().getFullYear()} RanRek Technologies. All rights reserved.</p>
-    </div>
-  </footer>;
+  return <HomeFooter
+    section={home?.footer ?? initialHomeFooter}
+    companyName={home?.companyName || "RanRek Technologies"}
+    logo={home?.logo || ""}
+    tagline={home?.tagline || "Rooted in Values. Driven by Technology."}
+    contact={home?.contact ?? {
+      email: "info.ranrekhtech@gmail.com",
+      phone: "+91 79742 66346",
+      address: "Krishak Nagar Karond Bhopal Mp 462038",
+      whatsapp: "+917974266346",
+    }}
+    socialLinks={home?.socialLinks ?? []}
+  />;
 }
 
 export function DetailPage({ slug, fallback, page, home, hiringPosts }: DetailPageProps) {
@@ -144,10 +137,10 @@ function ContactPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" 
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const contact = {
-    email: home?.contact.email || "lodhirahul7002@gmail.com",
-    phone: home?.contact.phone || "+91 7692937264",
+    email: home?.contact.email || "info.ranrekhtech@gmail.com",
+    phone: home?.contact.phone || "+91 79742 66346",
     address: home?.contact.address || "Krishak Nagar Karond Bhopal Mp 462038",
-    whatsapp: home?.contact.whatsapp || "+917692937264",
+    whatsapp: home?.contact.whatsapp || "+917974266346",
   };
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -208,7 +201,9 @@ function ContactPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" 
         <p>Share a few details and our team will help you define the next clear step.</p>
         <div className="public-contact-details">
           <a href={`mailto:${contact.email}`}><span>EMAIL</span><strong>{contact.email}</strong></a>
+          <a href="mailto:lodhirahul7002@gmail.com"><span>EMAIL</span><strong>lodhirahul7002@gmail.com</strong></a>
           <a href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}><span>PHONE</span><strong>{contact.phone}</strong></a>
+          <a href="tel:+917692937264"><span>PHONE</span><strong>+91 7692937264</strong></a>
           <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><span>WHATSAPP</span><strong>Chat with our team</strong></a>
           <div><span>LOCATION</span><strong>{contact.address}</strong></div>
         </div>
