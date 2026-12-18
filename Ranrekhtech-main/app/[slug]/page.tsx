@@ -7,6 +7,8 @@ import { SiteHeader } from "@/components/public/site-header";
 import { DetailFooter, DetailPage } from "@/components/public/detail-pages";
 import "../home.css";
 
+export const instant = false;
+
 const fallbacks: Record<string, { title: string; description: string; eyebrow: string; highlights: string[] }> = {
   about: {
     title: "About RanRek",
