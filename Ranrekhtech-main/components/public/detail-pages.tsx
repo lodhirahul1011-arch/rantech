@@ -26,7 +26,7 @@ export function DetailFooter({ home }: { home: PublicHomeData | null }) {
     contact={home?.contact ?? {
       email: "info.ranrekhtech@gmail.com",
       phone: "+91 79742 66346",
-      address: "Krishak Nagar Karond Bhopal Mp 462038",
+      address: " Krishak Nagar Karond Bhopal Mp 462038",
       whatsapp: "+917974266346",
     }}
     socialLinks={home?.socialLinks ?? []}
