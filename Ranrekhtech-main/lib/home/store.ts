@@ -59,8 +59,17 @@ export const loadPublicHome = cache(async () => {
   const hero = sections.find(s => s.type === "hero"), nav = sections.find(s => s.type === "navigation"), ticker = sections.find(s => s.type === "ticker");
   return {
     sectionOrder: [...new Set(orderHomeSections(sections.map(s => ({ id: s._id.toHexString(), type: s.type, order: s.order })), page.sectionOrder?.map(String)).filter(s => !!homeSectionLabels[s.type]).map(s => s.type))],
-    contact: { email: settings?.email ?? "", phone: settings?.phone ?? "", address: settings?.address ?? "", whatsapp: settings?.whatsapp ?? "" },
-    socialLinks: settings?.socialLinks.map(s => ({ platform: s.platform, url: s.url })) ?? [],
+    contact: {
+      email: settings?.email || "info.ranrekhtech@gmail.com",
+      phone: settings?.phone || "+91 79742 66346",
+      address: settings?.address || "Krishak Nagar Karond Bhopal Mp 462038",
+      whatsapp: settings?.whatsapp || "+917974266346",
+    },
+    socialLinks: settings?.socialLinks.length ? settings.socialLinks.map(s => ({ platform: s.platform, url: s.url })) : [
+      { platform: "Instagram", url: "https://www.instagram.com/lodhi2449" },
+      { platform: "Twitter/X", url: "https://x.com/RanRekTechnolo" },
+      { platform: "WhatsApp", url: "https://wa.me/917974266346" },
+    ],
     blogs: sections.find(s => s.type === "blog-preview") ? heroFields(sections.find(s => s.type === "blog-preview")!) : null,
     faq: sections.find(s => s.type === "faq") ? heroFields(sections.find(s => s.type === "faq")!) : null,
     footer: sections.find(s => s.type === "footer") ? heroFields(sections.find(s => s.type === "footer")!) : null,

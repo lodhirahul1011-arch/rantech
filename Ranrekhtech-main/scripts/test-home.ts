@@ -54,6 +54,7 @@ async function main() {
   await expect(page.locator(".home-hero").getByText("Rooted in Values. Driven by Technology.", { exact: true })).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
   for (const name of ["Home", "About Us", "Services", "Blogs", "Career", "Offers", "Contact Us"]) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  await expect(nav.getByRole("link", { name: "About Us", exact: true })).toHaveAttribute("href", "/#about");
   await expect(page.locator(".home-offer-percent").first()).toHaveText("20%");
   assert.ok(!(await page.locator("body").innerText()).includes("Expired offer"));
   assert.ok(!/Wealth Elite|REDVision/i.test(await page.locator("body").innerText()));

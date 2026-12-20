@@ -14,7 +14,6 @@ import { HomeTestimonials } from "@/components/public/home-testimonials";
 import { HomeAbout } from "@/components/public/home-about";
 import { HomeHero } from "@/components/public/home-hero";
 import "./home.css";
-import "./home-end.css";
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
   const data = await loadPublicHome();

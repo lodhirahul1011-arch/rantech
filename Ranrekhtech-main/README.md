@@ -23,3 +23,6 @@ Reserved folders contain .gitkeep files. Admin authentication and MongoDB-backed
 
 ## Admin authentication (Step 3)
 See [docs/admin-auth.md](docs/admin-auth.md) for SMTP configuration, first-super-admin seeding, MFA choices and automated tests.
+
+## Contact form email
+See [docs/emailjs-contact.md](docs/emailjs-contact.md) to configure EmailJS browser sending and the required template variables.

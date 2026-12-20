@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ThemeProvider } from "@/components/theme-provider";
 import "./globals.css";
+import "./home-end.css";
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

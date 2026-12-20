@@ -57,6 +57,7 @@
 .home-footer-contact>div+div{margin-top:14px}
 .home-footer-contact dt{font-weight:700;color:#fff;font-size:12px}
 .home-footer-contact dd{overflow-wrap:anywhere;white-space:pre-line}
+.home-footer-contact dd a{display:block}
 .home-footer-bottom{border-top:1px solid #ffffff25;padding:24px 0;display:flex;gap:22px;justify-content:space-between;align-items:center}
 .home-footer-bottom>p{font-size:11px;color:#b2c8e6;line-height:1.6}
 .home-footer-bottom>div{display:flex;gap:10px}
@@ -68,3 +69,5 @@
 @media(prefers-reduced-motion:reduce){.home-blog-card,.home-blog-cover img,.home-end-more,.home-faq summary>span{transition:none}.home-blog-card:hover,.home-blog-card:hover .home-blog-cover img,.home-end-more:hover{transform:none}}
 
 .home-footer-columns>div{min-width:0;overflow-wrap:anywhere}.home-footer-socials>a{max-width:100%;overflow-wrap:anywhere}.home-footer-socials{min-width:0}.home-faq summary{overflow-wrap:anywhere}
+
+.home-footer-socials{display:flex;align-items:center;gap:9px;border:0;border-radius:0;overflow:visible;margin-top:18px}.home-footer-socials>a{width:36px;height:36px;display:grid;place-items:center;padding:0;border:1px solid #ffffff35;border-radius:50%;color:#eaf4ff;transition:background .2s,border-color .2s,transform .2s}.home-footer-socials>a:last-child{border-right:1px solid #ffffff35}.home-footer-socials>a:hover{background:#1565e0;border-color:#65cfff;transform:translateY(-2px)}.home-footer-socials svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.home-footer-socials svg .social-icon-fill{fill:currentColor;stroke:none}.home-footer-socials svg .social-icon-dot{fill:currentColor;stroke:none}.home-footer-socials .social-icon-fallback{width:17px;height:17px;display:grid;place-items:center;font-size:11px;font-weight:800}
