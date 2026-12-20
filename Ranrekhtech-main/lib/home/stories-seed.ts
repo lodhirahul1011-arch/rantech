@@ -1,6 +1,6 @@
 import type { SectionFields } from "@/lib/admin/page-schemas";
 export const initialHomeStats: SectionFields & { order: number } = {
-  type: "stats", title: "Progress built on real partnerships.", subtitle: "Verified milestones will be shared here as our story grows.", body: "", image: "", order: 3, visible: true, highlights: ["OUR IMPACT"], buttons: [],
+  type: "stats", title: "Progress built on real partnerships.", subtitle: "Verified milestones will be shared here as our story grows.", body: "", image: "", order: 3, visible: false, highlights: ["OUR IMPACT"], buttons: [],
   items: [
     { title: "Projects delivered", subtitle: "?", icon: "code", body: "", image: "", link: "", buttons: [] },
     { title: "Happy clients", subtitle: "?", icon: "people", body: "", image: "", link: "", buttons: [] },

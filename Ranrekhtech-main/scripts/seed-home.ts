@@ -69,10 +69,14 @@ async function main() {
       ["navigation", { visible: true, items: initialHome.navigation.items.map(i => ({ title: i.title, link: i.link })) }],
       ["ticker", { visible: true, title: initialHome.ticker.title, buttons: [initialHome.ticker.button] }],
     ] as const) {
-      if (!await SectionModel.exists({ page: page._id, type }).session(session)) {
+      const existing = await SectionModel.findOne({ page: page._id, type }).session(session);
+      if (!existing) {
         const section = new SectionModel({ ...fields, page: page._id, type });
         await section.save({ session });
         await AuditLogModel.create([{ user: user._id, action: "home.seed", target: "Section:" + section._id.toHexString() }], { session });
+      } else if (type === "stats") {
+        existing.visible = false;
+        await existing.save({ session });
       }
     }
   });
