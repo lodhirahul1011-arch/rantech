@@ -13,12 +13,20 @@ import { HomeStats } from "@/components/public/home-stats";
 import { HomeTestimonials } from "@/components/public/home-testimonials";
 import { HomeAbout } from "@/components/public/home-about";
 import { HomeHero } from "@/components/public/home-hero";
+import { JsonLd } from "@/components/public/seo-elements";
+import { DEFAULT_DESCRIPTION, faqJsonLd, pageMetadata } from "@/lib/public/seo";
 import "./home.css";
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
   const data = await loadPublicHome();
-  if (!data) return { title: "RanRek Technologies | Software, Marketing, SEO & Hiring in Bhopal", description: "RanRek Technologies helps growing businesses in Bhopal and beyond with custom software, websites, digital marketing, SEO and hiring support." };
-  return { title: data.seoTitle || `${data.companyName} | Software, Marketing, SEO & Hiring in Bhopal`, description: data.seoDescription || "Custom software, websites, digital marketing, SEO and hiring support for growing businesses.", icons: data.favicon ? { icon: data.favicon } : undefined };
+  if (!data) return pageMetadata({ title: "RanRek Technologies | Software, Websites, Marketing, SEO & Hiring in Bhopal", description: DEFAULT_DESCRIPTION, path: "/" });
+  const metadata = pageMetadata({
+    title: data.seoTitle || `${data.companyName || "RanRek Technologies"} | Software, Websites, Marketing, SEO & Hiring in Bhopal`,
+    description: data.seoDescription || DEFAULT_DESCRIPTION,
+    path: "/",
+  });
+  // A CMS-uploaded favicon wins over the bundled brand icon when set.
+  return data.favicon ? { ...metadata, icons: { icon: data.favicon } } : metadata;
 }
 async function PublishedHome() {
   await connection();
@@ -36,7 +44,7 @@ async function PublishedHome() {
     faq: data.faq && <HomeFaq section={data.faq} />,
     footer: data.footer && <HomeFooter section={data.footer} companyName={data.companyName} logo={data.logo} tagline={data.tagline} contact={data.contact} socialLinks={data.socialLinks} />,
   };
-  return <div className="home-site"><SiteHeader data={data} /><main>{data.sectionOrder.map(type => <Fragment key={type}>{rendered[type as keyof typeof rendered]}</Fragment>)}</main></div>;
+  return <div className="home-site"><JsonLd data={data.faq ? faqJsonLd(data.faq.items) : null} /><SiteHeader data={data} /><main>{data.sectionOrder.map(type => <Fragment key={type}>{rendered[type as keyof typeof rendered]}</Fragment>)}</main></div>;
 }
 export default function HomePage() {
   // No blank "loading" screen: render nothing in the fallback so the page

@@ -6,6 +6,8 @@ import { loadPublicHiringPosts, loadPublicPage } from "@/lib/home/public-page-st
 import { SiteHeader } from "@/components/public/site-header";
 import { headerDataFromHome } from "@/components/public/page-shell";
 import { DetailFooter, DetailPage } from "@/components/public/detail-pages";
+import { Breadcrumbs } from "@/components/public/seo-elements";
+import { pageMetadata } from "@/lib/public/seo";
 import "../home.css";
 
 export const instant = false;
@@ -61,6 +63,23 @@ const fallbacks: Record<string, { title: string; description: string; eyebrow: s
   },
 };
 
+/** Search-result titles per page (H1s stay as the fallback titles above). */
+const seoTitles: Record<string, string> = {
+  about: "About RanRek Technologies | IT & Digital Services Company in Bhopal",
+  services: "IT Services in Bhopal | Software, Websites, Marketing, SEO & Hiring – RanRek",
+  blog: "Blog | Software, Marketing & SEO Insights – RanRek Technologies, Bhopal",
+  hiring: "Hiring Support & Recruitment Services | RanRek Technologies, Bhopal",
+  offers: "Free Consultation | Website, Software, Marketing & SEO – RanRek Technologies",
+  contact: "Contact RanRek Technologies | Business Enquiries in Bhopal",
+  portfolio: "Our Work | RanRek Technologies, Bhopal",
+  industries: "Industries We Serve | RanRek Technologies, Bhopal",
+};
+
+const breadcrumbNames: Record<string, string> = {
+  about: "About Us", services: "Services", blog: "Blog", hiring: "Hiring Support",
+  offers: "Offers", contact: "Contact Us", portfolio: "Portfolio", industries: "Industries",
+};
+
 export function generateStaticParams() {
   return Object.keys(fallbacks).map(slug => ({ slug }));
 }
@@ -71,7 +90,11 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!fallbacks[slug]) return {};
   const page = await loadPublicPage(slug);
   const fallback = fallbacks[slug];
-  return { title: page?.seoTitle || `${fallback.title} | RanRek Technologies`, description: page?.seoDescription || fallback.description };
+  return pageMetadata({
+    title: page?.seoTitle || seoTitles[slug] || `${fallback.title} | RanRek Technologies, Bhopal`,
+    description: page?.seoDescription || fallback.description,
+    path: `/${slug}`,
+  });
 }
 
 export default async function PublicPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -86,6 +109,7 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
   return (
     <div className={slug === "contact" ? "home-site contact-page-site" : "home-site"}>
       <SiteHeader data={headerData} />
+      <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: breadcrumbNames[slug] || fallback.eyebrow, path: `/${slug}` }]} />
       <DetailPage slug={slug} fallback={fallback} page={page} home={home} hiringPosts={hiringPosts} />
       <DetailFooter home={home} />
     </div>

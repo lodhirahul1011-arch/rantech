@@ -6,6 +6,8 @@ import { notFound } from "next/navigation";
 import { loadPublicHome } from "@/lib/home/store";
 import { slugify } from "@/lib/public/site-utils";
 import { PageShell } from "@/components/public/page-shell";
+import { Breadcrumbs, JsonLd } from "@/components/public/seo-elements";
+import { articleJsonLd, pageMetadata } from "@/lib/public/seo";
 import "../../home.css";
 
 export const instant = false;
@@ -19,11 +21,15 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   await connection();
   const { slug } = await params;
   const post = await findPost(slug);
-  if (!post) return { title: "Article not found | RanRek Technologies" };
-  return {
+  if (!post) return { title: "Article not found | RanRek Technologies", robots: { index: false, follow: false } };
+  return pageMetadata({
     title: `${post.title} | RanRek Technologies, Bhopal`,
-    description: post.body.split(/\n\s*\n/)[0]?.slice(0, 160),
-  };
+    description: post.body.split(/\n\s*\n/)[0]?.slice(0, 160) || post.title,
+    path: `/blog/${slug}`,
+    image: post.image && !post.image.startsWith("/api/media/") ? post.image : undefined,
+    type: "article",
+    publishedTime: post.subtitle || undefined,
+  });
 }
 
 export default async function BlogArticlePage({ params }: { params: Promise<{ slug: string }> }) {
@@ -34,6 +40,8 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
   return (
     <PageShell>
+      <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path: `/blog/${slug}` }]} />
+      <JsonLd data={articleJsonLd({ title: post.title, description: post.body.split(/\n\s*\n/)[0]?.slice(0, 160) || post.title, path: `/blog/${slug}`, image: post.image && !post.image.startsWith("/api/media/") ? post.image : undefined, datePublished: post.subtitle || undefined })} />
       <main className="public-page">
         <article className="public-article">
           <p className="public-page-eyebrow">{post.icon || "RanRek Journal"}</p>
@@ -58,6 +66,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           <div className="public-article-cta">
             <p>Want help applying this to your business?</p>
             <Link className="home-cta home-cta-primary" href="/contact">Talk to our team <span>→</span></Link>
+            <Link href="/services">Explore our services</Link>
             <Link href="/blog">← All articles</Link>
           </div>
         </article>

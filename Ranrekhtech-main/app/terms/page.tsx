@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/public/page-shell";
 import { LegalPage } from "@/components/public/legal-page";
+import { pageMetadata } from "@/lib/public/seo";
 import "../home.css";
 
 export const instant = false;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Terms of Service | RanRek Technologies, Bhopal",
   description: "The terms that apply when you use the RanRek Technologies website and engage our software, marketing, SEO and hiring support services.",
-};
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (

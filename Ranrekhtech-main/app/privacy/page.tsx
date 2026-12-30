@@ -1,14 +1,16 @@
 import type { Metadata } from "next";
 import { PageShell } from "@/components/public/page-shell";
 import { LegalPage } from "@/components/public/legal-page";
+import { pageMetadata } from "@/lib/public/seo";
 import "../home.css";
 
 export const instant = false;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy Policy | RanRek Technologies, Bhopal",
   description: "How RanRek Technologies collects, uses and protects the information you share through our website and contact form.",
-};
+  path: "/privacy",
+});
 
 export default function PrivacyPage() {
   return (

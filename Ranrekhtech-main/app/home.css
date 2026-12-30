@@ -201,3 +201,17 @@ section[id],h2[id]{scroll-margin-top:110px}
 .home-footer-legal{display:flex;gap:20px}
 .home-footer-legal a{font-size:12px}
 @media(prefers-reduced-motion:reduce){.home-hero-content{animation:none}}
+
+/* Phase 1 SEO: breadcrumbs + clearly visible brand logo */
+.public-breadcrumbs{max-width:1440px;margin:auto;padding:18px 4% 0;font-size:13px;color:var(--muted)}
+.public-breadcrumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:8px;list-style:none;margin:0;padding:0}
+.public-breadcrumbs li{display:flex;align-items:center;gap:8px;min-width:0}
+.public-breadcrumbs a{color:var(--primary);font-weight:650}
+.public-breadcrumbs a:hover{text-decoration:underline}
+.public-breadcrumbs [aria-current="page"]{color:var(--foreground);font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw}
+.public-breadcrumbs-sep{opacity:.55}
+.home-logo{max-width:270px}
+/* .home-site svg{width:20px} would otherwise shrink the brand logo */
+.home-site svg.home-logo-mark{width:232px;height:auto;min-height:56px}
+.home-site svg.home-footer-logo-mark{width:262px;height:auto}
+@media(max-width:760px){.home-site svg.home-logo-mark{width:188px;min-height:46px}.public-breadcrumbs{padding-top:14px;font-size:12px}}
