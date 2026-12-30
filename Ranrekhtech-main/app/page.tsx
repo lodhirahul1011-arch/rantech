@@ -17,8 +17,8 @@ import "./home.css";
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
   const data = await loadPublicHome();
-  if (!data) return { robots: { index: false, follow: false } };
-  return { title: data.seoTitle || data.companyName, description: data.seoDescription, icons: data.favicon ? { icon: data.favicon } : undefined };
+  if (!data) return { title: "RanRek Technologies | Software, Marketing, SEO & Hiring in Bhopal", description: "RanRek Technologies helps growing businesses in Bhopal and beyond with custom software, websites, digital marketing, SEO and hiring support." };
+  return { title: data.seoTitle || `${data.companyName} | Software, Marketing, SEO & Hiring in Bhopal`, description: data.seoDescription || "Custom software, websites, digital marketing, SEO and hiring support for growing businesses.", icons: data.favicon ? { icon: data.favicon } : undefined };
 }
 async function PublishedHome() {
   await connection();
@@ -39,5 +39,7 @@ async function PublishedHome() {
   return <div className="home-site"><SiteHeader data={data} /><main>{data.sectionOrder.map(type => <Fragment key={type}>{rendered[type as keyof typeof rendered]}</Fragment>)}</main></div>;
 }
 export default function HomePage() {
-  return <Suspense fallback={<main aria-label="Loading website" className="min-h-dvh animate-pulse bg-background" />}><PublishedHome /></Suspense>;
+  // No blank "loading" screen: render nothing in the fallback so the page
+  // paints as soon as content is ready instead of flashing an empty state.
+  return <Suspense fallback={null}><PublishedHome /></Suspense>;
 }

@@ -1,9 +1,9 @@
 import { useId } from "react";
 
 /** SVG recreation of the supplied lotus/drop logo; scales without a bitmap background. */
-export function BrandLogo() {
+export function BrandLogo({ className = "mx-auto h-auto w-full max-w-xs" }: { className?: string }) {
   const id = useId().replace(/:/g, "");
-  return <svg viewBox="0 0 510 150" role="img" aria-label="RanRek Technologies" className="mx-auto h-auto w-full max-w-xs">
+  return <svg viewBox="0 0 510 150" role="img" aria-label="RanRek Technologies" className={className}>
     <defs>
       <linearGradient id={id + "leaf"} x1="0" y1="0" x2="1" y2="1">
         <stop stopColor="#0b1a3a" /><stop offset=".5" stopColor="#1565e0" /><stop offset="1" stopColor="#2fb4f5" />

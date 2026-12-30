@@ -19,6 +19,9 @@ export function HomeTestimonials({ section }: { section: StorySection }) {
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; if (dialog.open) dialog.close(); opener?.focus(); };
   }, [selected]);
+  // Hide the section entirely until real testimonials exist in the CMS,
+  // rather than showing a "testimonials will appear here" placeholder.
+  if (!section.items.length) return null;
   return <section className="home-testimonials" aria-labelledby="home-testimonials-title"><div className="home-stories-inner">
     <header className="home-stories-heading"><p className="home-stories-eyebrow">{section.highlights[0]}</p><h2 id="home-testimonials-title">{section.title}</h2>{section.subtitle && <p>{section.subtitle}</p>}</header>
     <div className="home-testimonials-grid">

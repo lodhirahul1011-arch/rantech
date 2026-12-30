@@ -16,7 +16,7 @@ export const initialHome: HomeEditorData = {
   branding: { logo: "/logo.png", favicon: "/favicon.ico", tagline: "Rooted in Values. Driven by Technology." },
   navigation: { visible: true, items: [
     { title: "Home", link: "/" }, { title: "About Us", link: "/#about" }, { title: "Services", link: "/services" },
-    { title: "Blogs", link: "/blog" }, { title: "Career", link: "/hiring" }, { title: "Offers", link: "/offers" }, { title: "Contact Us", link: "/contact" },
+    { title: "Blogs", link: "/blog" }, { title: "Hiring Support", link: "/hiring" }, { title: "Offers", link: "/offers" }, { title: "Contact Us", link: "/contact" },
   ] },
   ticker: { visible: true, title: "A little more possibility.", button: { label: "Explore offers", href: "/offers", variant: "link" } },
   offers: [],

@@ -11,5 +11,5 @@ export const initialHomeStats: SectionFields & { order: number } = {
 export const initialHomeTestimonials: SectionFields & { order: number } = {
   type: "testimonials", mediaMode: "image", title: "Success stories. Shared possibilities.", subtitle: "Behind every project is a business, a team and an ambition. Discover the experiences that shape our work.",
   body: "Your experience could be our next story. Customer testimonials will appear here once they are ready to share.",
-  image: "/images/home-about-team.jpg", order: 2, visible: true, highlights: ["TESTIMONIALS", "Read more", "Close", "People working together around a table"], buttons: [], items: [],
+  image: "/images/home-about-team.jpg", order: 2, visible: false, highlights: ["TESTIMONIALS", "Read more", "Close", "People working together around a table"], buttons: [], items: [],
 };
