@@ -9,6 +9,9 @@ const leadSchema = z.object({
   phone: z.string().trim().max(50).default(""),
   message: z.string().trim().min(20).max(10000),
   source: z.literal("contact").default("contact"),
+  service: z.string().trim().max(100).default(""),
+  budget: z.string().trim().max(100).default(""),
+  preferredContact: z.string().trim().max(50).default(""),
 });
 
 export async function POST(request: NextRequest) {

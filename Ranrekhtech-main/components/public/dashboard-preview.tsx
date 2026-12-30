@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import Image from "next/image";
 import type { HeroFields } from "@/lib/home/schemas";
 import { HomeIcon } from "./home-icon";
 type Item = HeroFields["items"][number];
@@ -9,8 +10,7 @@ export function DashboardPreview({ item, companyName }: { item: Item; companyNam
   const points = data.chartValues.map((n, i, array) => `${18 + i * (464 / Math.max(1, array.length - 1))},${142 - n * 1.2}`).join(" ");
   return <div className="home-dashboard-wrap">
     {item.image && !failed ?
-      // eslint-disable-next-line @next/next/no-img-element
-      <img ref={node => { if (node?.complete && !node.naturalWidth) setFailed(true); }} src={item.image} alt={item.title} className="home-dashboard-image" width={1200} height={760} onError={() => setFailed(true)} />
+      <Image src={item.image} alt={item.title} className="home-dashboard-image" width={1200} height={760} sizes="(max-width: 760px) 92vw, 720px" loading="lazy" unoptimized={item.image.startsWith("/api/media/")} onError={() => setFailed(true)} />
       : <div className="home-dashboard" aria-label={data.workspace}>
         <aside className="home-preview-sidebar">
           <div className="home-preview-brand"><span><HomeIcon name="sparkle" /></span>{companyName}</div>

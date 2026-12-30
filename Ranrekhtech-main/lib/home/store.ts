@@ -62,7 +62,7 @@ export const loadPublicHome = cache(async () => {
     contact: {
       email: settings?.email || "info.ranrekhtech@gmail.com",
       phone: settings?.phone || "+91 79742 66346",
-      address: settings?.address || "Krishak Nagar Karond Bhopal Mp 462038",
+      address: settings?.address || "Krishak Nagar, Karond, Bhopal, Madhya Pradesh 462038",
       whatsapp: settings?.whatsapp || "+917974266346",
     },
     socialLinks: settings?.socialLinks.length ? settings.socialLinks.map(s => ({ platform: s.platform, url: s.url })) : [

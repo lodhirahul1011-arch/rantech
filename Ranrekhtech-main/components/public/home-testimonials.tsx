@@ -19,14 +19,17 @@ export function HomeTestimonials({ section }: { section: StorySection }) {
     document.body.style.overflow = "hidden";
     return () => { document.body.style.overflow = previous; if (dialog.open) dialog.close(); opener?.focus(); };
   }, [selected]);
+  // Hide the section entirely until real testimonials exist in the CMS,
+  // rather than showing a "testimonials will appear here" placeholder.
+  if (!section.items.length) return null;
   return <section className="home-testimonials" aria-labelledby="home-testimonials-title"><div className="home-stories-inner">
     <header className="home-stories-heading"><p className="home-stories-eyebrow">{section.highlights[0]}</p><h2 id="home-testimonials-title">{section.title}</h2>{section.subtitle && <p>{section.subtitle}</p>}</header>
     <div className="home-testimonials-grid">
-      <div className="home-testimonial-media">{video ? <iframe key={video} src={"https://www.youtube-nocookie.com/embed/" + video} title={review?.title || section.title} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : section.image ? <Image src={section.image} alt={section.highlights[3] ?? ""} fill sizes="(max-width: 760px) 90vw, 55vw" unoptimized={section.image.startsWith("/api/media/")} /> : null}</div>
+      <div className="home-testimonial-media">{video ? <iframe key={video} src={"https://www.youtube-nocookie.com/embed/" + video} title={review?.title || section.title} loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowFullScreen referrerPolicy="strict-origin-when-cross-origin" /> : section.image ? <Image src={section.image} alt={section.highlights[3] || "RanRek Technologies client stories"} fill sizes="(max-width: 760px) 90vw, 55vw" unoptimized={section.image.startsWith("/api/media/")} /> : null}</div>
       <div className="home-review-column">
         <article className="home-review-card" aria-live="polite">
           {review ? <>
-            <div className="home-review-avatar">{review.image ? <Image src={review.image} alt="" fill sizes="88px" unoptimized={review.image.startsWith("/api/media/")} /> : <span>{review.title.slice(0, 1)}</span>}</div>
+            <div className="home-review-avatar">{review.image ? <Image src={review.image} alt={review.title} loading="lazy" fill sizes="88px" unoptimized={review.image.startsWith("/api/media/")} /> : <span>{review.title.slice(0, 1)}</span>}</div>
             <h3>{review.title}</h3>{review.subtitle && <p className="home-review-role">{review.subtitle}</p>}
             <div className="home-review-quote"><blockquote>{review.body.length > 210 ? review.body.slice(0, 210).trimEnd() + "?" : review.body}</blockquote>
               <button ref={trigger} type="button" className="home-review-read" onClick={() => setSelected(review)}>{section.highlights[1]}</button>

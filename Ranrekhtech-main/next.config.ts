@@ -9,6 +9,19 @@ const csp = [
   "connect-src 'self' https://api.emailjs.com" + (production ? "" : " ws: wss:"),
 ].join("; ");
 const nextConfig: NextConfig = {
+  images: { formats: ["image/avif", "image/webp"] },
+  async redirects() {
+    // Legacy/typo routes -> canonical clean URLs (permanent, SEO-safe).
+    return [
+      { source: "/career", destination: "/hiring", permanent: true },
+      { source: "/careers", destination: "/hiring", permanent: true },
+      { source: "/blogs", destination: "/blog", permanent: true },
+      { source: "/about-us", destination: "/about", permanent: true },
+      { source: "/contact-us", destination: "/contact", permanent: true },
+      { source: "/service", destination: "/services", permanent: true },
+      { source: "/home", destination: "/", permanent: true },
+    ];
+  },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: { root: process.cwd(), rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },

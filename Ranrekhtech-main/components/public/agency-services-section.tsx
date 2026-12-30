@@ -145,8 +145,8 @@ export function AgencyServicesSection() {
                         <li key={deliverable}><span />{deliverable}</li>
                       ))}
                     </ul>
-                    <Link href="/contact" aria-label={`Explore ${service.title}`}>
-                      Explore Service
+                    <Link href={`/contact?service=${encodeURIComponent(service.title)}`} aria-label={`Discuss ${service.title} with our team`}>
+                      Discuss this service
                       <ArrowUpRight aria-hidden="true" />
                     </Link>
                   </div>
