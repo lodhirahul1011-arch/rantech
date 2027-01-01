@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState } from "react";
-import emailjs from "@emailjs/browser";
+import { LeadEnquiry } from "./lead-enquiry";
 import type { PublicHomeData } from "@/lib/home/store";
 import { initialHomeFooter } from "@/lib/home/end-seed";
 import type { PublicPageData, PublicHiringPost } from "@/lib/home/public-page-store";
@@ -133,65 +132,12 @@ function OffersPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" |
 }
 
 function ContactPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" | "page" | "home">) {
-  const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const contact = {
     email: home?.contact.email || "info.ranrekhtech@gmail.com",
     phone: home?.contact.phone || "+91 79742 66346",
     address: home?.contact.address || "Krishak Nagar Karond Bhopal Mp 462038",
     whatsapp: home?.contact.whatsapp || "+917974266346",
   };
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitting(true); setError(""); setMessage("");
-    const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    const templateParams = {
-      name: String(form.get("name") || "").trim(),
-      email: String(form.get("email") || "").trim(),
-      phone: String(form.get("phone") || "").trim() || "Not provided",
-      message: String(form.get("message") || "").trim(),
-    };
-    try {
-      const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-      const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-      const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-      if (!serviceId || !templateId || !publicKey) {
-        throw new Error("Email service is not configured. Please contact us directly.");
-      }
-
-      await emailjs.send(serviceId, templateId, templateParams, publicKey);
-      formElement.reset();
-      setMessage("Your inquiry was emailed to our team. We will be in touch soon.");
-
-      try {
-        const response = await fetch("/api/leads", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...templateParams,
-            phone: templateParams.phone === "Not provided" ? "" : templateParams.phone,
-            source: "contact",
-          }),
-        });
-        if (!response.ok) {
-          setError("Your email was sent, but we could not save the inquiry to our records.");
-        }
-      } catch {
-        setError("Your email was sent, but we could not save the inquiry to our records.");
-      }
-    } catch {
-      const emailJsConfigured =
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID &&
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID &&
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-      setError(emailJsConfigured
-        ? "Unable to send your inquiry. Please try again or contact us directly."
-        : "Email service is not configured. Please contact us directly.");
-    }
-    finally { setSubmitting(false); }
-  }
   return <main className="public-page">
     <PageHero fallback={fallback} page={page} />
     <section className="public-page-section public-contact">
@@ -203,19 +149,12 @@ function ContactPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" 
           <a href={`mailto:${contact.email}`}><span>EMAIL</span><strong>{contact.email}</strong></a>
           <a href="mailto:lodhirahul7002@gmail.com"><span>EMAIL</span><strong>lodhirahul7002@gmail.com</strong></a>
           <a href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}><span>PHONE</span><strong>{contact.phone}</strong></a>
-          <a href="tel:+917692937264"><span>PHONE</span><strong>+91 7692937264</strong></a>
+          <a href="tel:+917692937264"><span>PHONE</span><strong>+91 76929 37264</strong></a>
           <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><span>WHATSAPP</span><strong>Chat with our team</strong></a>
           <div><span>LOCATION</span><strong>{contact.address}</strong></div>
         </div>
       </div>
-      <form className="public-contact-form" onSubmit={submit}>
-        <div className="public-form-grid"><label>Full name<input name="name" required maxLength={200} autoComplete="name" placeholder="Your name" /></label><label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@company.com" /></label></div>
-        <label>Phone number <span>(optional)</span><input name="phone" maxLength={50} autoComplete="tel" placeholder="+91 00000 00000" /></label>
-        <label>How can we help?<textarea name="message" required minLength={20} maxLength={10000} rows={7} placeholder="Tell us about your project, goals, timeline or hiring needs..." /></label>
-        {error && <p className="public-form-error" role="alert">{error}</p>}
-        {message && <p className="public-form-success" role="status">{message}</p>}
-        <button className="home-cta home-cta-primary" type="submit" disabled={submitting}><span>{submitting ? "Sending…" : "Send inquiry"}</span><b>→</b></button>
-      </form>
+      <div className="public-contact-form"><LeadEnquiry compact /></div>
     </section>
   </main>;
 }

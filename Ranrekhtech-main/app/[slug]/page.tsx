@@ -5,6 +5,7 @@ import { loadPublicHome, type PublicHomeData } from "@/lib/home/store";
 import { loadPublicHiringPosts, loadPublicPage } from "@/lib/home/public-page-store";
 import { SiteHeader } from "@/components/public/site-header";
 import { DetailFooter, DetailPage } from "@/components/public/detail-pages";
+import { FloatingWhatsApp, ScrollProgress } from "@/components/public/premium-sections";
 import "../home.css";
 
 export const instant = false;
@@ -70,7 +71,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!fallbacks[slug]) return {};
   const page = await loadPublicPage(slug);
   const fallback = fallbacks[slug];
-  return { title: page?.seoTitle || fallback.title, description: page?.seoDescription || fallback.description };
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ranrekhtech.com";
+  return {
+    title: page?.seoTitle || fallback.title,
+    description: page?.seoDescription || fallback.description,
+    alternates: { canonical: `${baseUrl}/${slug}` },
+    openGraph: { title: page?.seoTitle || fallback.title, description: page?.seoDescription || fallback.description, url: `${baseUrl}/${slug}`, type: "website" },
+  };
 }
 
 export default async function PublicPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -99,9 +106,11 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
 
   return (
     <div className={slug === "contact" ? "home-site contact-page-site" : "home-site"}>
+      <ScrollProgress />
       <SiteHeader data={headerData} />
       <DetailPage slug={slug} fallback={fallback} page={page} home={home} hiringPosts={hiringPosts} />
       <DetailFooter home={home} />
+      <FloatingWhatsApp number={home?.contact.whatsapp || "+917974266346"} />
     </div>
   );
 }

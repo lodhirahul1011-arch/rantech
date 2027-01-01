@@ -13,12 +13,21 @@ import { HomeStats } from "@/components/public/home-stats";
 import { HomeTestimonials } from "@/components/public/home-testimonials";
 import { HomeAbout } from "@/components/public/home-about";
 import { HomeHero } from "@/components/public/home-hero";
+import { FloatingWhatsApp, OurWorkSection, PricingSection, ScrollProgress, WorkflowSection } from "@/components/public/premium-sections";
+import { LeadEnquiry } from "@/components/public/lead-enquiry";
 import "./home.css";
 export async function generateMetadata(): Promise<Metadata> {
   await connection();
   const data = await loadPublicHome();
   if (!data) return { robots: { index: false, follow: false } };
-  return { title: data.seoTitle || data.companyName, description: data.seoDescription, icons: data.favicon ? { icon: data.favicon } : undefined };
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://ranrekhtech.com";
+  return {
+    title: data.seoTitle || data.companyName,
+    description: data.seoDescription,
+    alternates: { canonical: baseUrl },
+    openGraph: { title: data.seoTitle || data.companyName, description: data.seoDescription, url: baseUrl, type: "website", images: data.logo ? [data.logo] : undefined },
+    icons: data.favicon ? { icon: data.favicon } : undefined,
+  };
 }
 async function PublishedHome() {
   await connection();
@@ -36,7 +45,7 @@ async function PublishedHome() {
     faq: data.faq && <HomeFaq section={data.faq} />,
     footer: data.footer && <HomeFooter section={data.footer} companyName={data.companyName} logo={data.logo} tagline={data.tagline} contact={data.contact} socialLinks={data.socialLinks} />,
   };
-  return <div className="home-site"><SiteHeader data={data} /><main>{data.sectionOrder.map(type => <Fragment key={type}>{rendered[type as keyof typeof rendered]}</Fragment>)}</main></div>;
+  return <div className="home-site"><ScrollProgress /><SiteHeader data={data} /><main>{data.sectionOrder.filter(type => type !== "footer").map(type => <Fragment key={type}>{rendered[type as keyof typeof rendered]}</Fragment>)}</main><OurWorkSection /><PricingSection /><WorkflowSection /><section className="premium-section quick-enquiry" id="enquiry" aria-labelledby="quick-enquiry-title"><div className="premium-inner lead-enquiry-layout"><header className="premium-heading"><p>Start a Project</p><h2 id="quick-enquiry-title">Get a Free Quote</h2><div>Share the essentials. The team will review your requirements and respond according to the current support schedule.</div></header><LeadEnquiry /></div></section>{rendered.footer}<FloatingWhatsApp number={data.contact.whatsapp} /></div>;
 }
 export default function HomePage() {
   return <Suspense fallback={<main aria-label="Loading website" className="min-h-dvh animate-pulse bg-background" />}><PublishedHome /></Suspense>;
