@@ -1,8 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { FormEvent, useState, useSyncExternalStore } from "react";
-import emailjs from "@emailjs/browser";
+import Image from "next/image";
+import { HomeServiceFeatures } from "./home-service-features";
+import { Packages } from "./studio";
+import { Enquiry } from "./enquiry";
 import type { PublicHomeData } from "@/lib/home/store";
 import { initialHomeFooter } from "@/lib/home/end-seed";
 import type { PublicPageData, PublicHiringPost } from "@/lib/home/public-page-store";
@@ -36,7 +38,7 @@ export function DetailFooter({ home }: { home: PublicHomeData | null }) {
 
 export function DetailPage({ slug, fallback, page, home, hiringPosts }: DetailPageProps) {
   if (slug === "contact") return <ContactPage fallback={fallback} page={page} home={home} />;
-  if (slug === "services") return <ServicesPage fallback={fallback} page={page} />;
+  if (slug === "services") return <ServicesPage home={home} fallback={fallback} page={page} />;
   if (slug === "hiring") return <HiringPage fallback={fallback} page={page} hiringPosts={hiringPosts} />;
   if (slug === "offers") return <OffersPage fallback={fallback} page={page} home={home} />;
   return <ContentPage slug={slug} fallback={fallback} page={page} home={home} />;
@@ -51,10 +53,10 @@ function PageHero({ fallback, page }: { fallback: DetailPageProps["fallback"]; p
   </section>;
 }
 
-function ServicesPage({ fallback, page }: Pick<DetailPageProps, "fallback" | "page">) {
+function ServicesPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" | "page" | "home">) {
   return <main className="public-page service-landing-page">
     <PageHero fallback={fallback} page={page} />
-    <AgencyServicesSection />
+    <Packages /><AgencyServicesSection />{home?.serviceFeatures && <HomeServiceFeatures section={home.serviceFeatures} />}
   </main>;
 }
 
@@ -65,7 +67,7 @@ function ContentPage({ slug, fallback, page, home }: Omit<DetailPageProps, "hiri
     subtitle: item.subtitle,
     body: item.body,
     link: item.link,
-    icon: "",
+    icon: item.icon,
   })) : [];
   const cards = slug === "blog" && blogItems.length ? blogItems : sectionItems;
   const hasCMSCards = cards.length > 0;
@@ -79,9 +81,9 @@ function ContentPage({ slug, fallback, page, home }: Omit<DetailPageProps, "hiri
         </div>
         {hasCMSCards ? <div className="public-editorial-grid">
           {cards.map((item, index) => <article className={`public-editorial-card ${index === 0 ? "is-featured" : ""}`} key={`${item.title}-${index}`}>
-            <div className="public-editorial-art" aria-hidden="true"><span>{String(index + 1).padStart(2, "0")}</span></div>
+            <div className="public-editorial-art" aria-hidden="true">{blogItems.length && home?.blogs?.items[index]?.image ? <Image src={home.blogs.items[index].image} alt="" fill sizes="(max-width:760px) 92vw, 34vw" unoptimized={home.blogs.items[index].image.startsWith("/api/media/")} /> : <span>{String(index + 1).padStart(2, "0")}</span>}</div>
             <div className="public-editorial-copy">
-              {item.subtitle && <p className="public-editorial-topic">{item.subtitle}</p>}
+              {item.subtitle && <p className="public-editorial-topic">{item.icon} {item.subtitle}</p>}
               <h3>{item.title}</h3>
               {item.body && <p>{item.body.split(/\n\s*\n/)[0]}</p>}
               <Link href={`/blog/${slugify(item.title)}`}>Read article <span>→</span></Link>
@@ -134,87 +136,12 @@ function OffersPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" |
 }
 
 function ContactPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" | "page" | "home">) {
-  const [submitting, setSubmitting] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
   const contact = {
     email: home?.contact.email || "info.ranrekhtech@gmail.com",
     phone: formatPhone(home?.contact.phone || "+91 79742 66346"),
     address: formatAddress(home?.contact.address || ""),
     whatsapp: home?.contact.whatsapp || "+917974266346",
   };
-  // Allow service pages to preselect the enquiry type, e.g. /contact?service=Website
-  const requestedService = useSyncExternalStore(
-    () => () => {},
-    () => new URLSearchParams(window.location.search).get("service") ?? "",
-    () => "",
-  );
-  const [serviceOverride, setServiceOverride] = useState<string | null>(null);
-  const service = serviceOverride ?? requestedService;
-  const setService = (value: string) => setServiceOverride(value);
-  async function submit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setSubmitting(true); setError(""); setMessage("");
-    const formElement = event.currentTarget;
-    const form = new FormData(formElement);
-    const details = {
-      service: String(form.get("service") || "").trim(),
-      budget: String(form.get("budget") || "").trim(),
-      preferredContact: String(form.get("preferredContact") || "").trim(),
-    };
-    const message = String(form.get("message") || "").trim();
-    const templateParams = {
-      name: String(form.get("name") || "").trim(),
-      email: String(form.get("email") || "").trim(),
-      phone: String(form.get("phone") || "").trim() || "Not provided",
-      ...details,
-      // Include the selections in the message body too, so they arrive even
-      // if the EmailJS template does not reference the extra fields yet.
-      message: [message, details.service && `Service needed: ${details.service}`, details.budget && `Budget range: ${details.budget}`, details.preferredContact && `Preferred contact: ${details.preferredContact}`].filter(Boolean).join("\n\n"),
-    };
-    try {
-      const serviceId = process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID;
-      const templateId = process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID;
-      const publicKey = process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-      if (!serviceId || !templateId || !publicKey) {
-        throw new Error("Email service is not configured. Please contact us directly.");
-      }
-
-      await emailjs.send(serviceId, templateId, templateParams, publicKey);
-      formElement.reset();
-      setMessage("Thank you — your inquiry was emailed to our team. We will be in touch soon.");
-      setService("");
-
-      try {
-        const response = await fetch("/api/leads", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            name: templateParams.name,
-            email: templateParams.email,
-            phone: templateParams.phone === "Not provided" ? "" : templateParams.phone,
-            message,
-            ...details,
-            source: "contact",
-          }),
-        });
-        if (!response.ok) {
-          setError("Your email was sent, but we could not save the inquiry to our records.");
-        }
-      } catch {
-        setError("Your email was sent, but we could not save the inquiry to our records.");
-      }
-    } catch {
-      const emailJsConfigured =
-        process.env.NEXT_PUBLIC_EMAILJS_SERVICE_ID &&
-        process.env.NEXT_PUBLIC_EMAILJS_TEMPLATE_ID &&
-        process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY;
-      setError(emailJsConfigured
-        ? "Unable to send your inquiry. Please try again or contact us directly."
-        : "Email service is not configured. Please contact us directly.");
-    }
-    finally { setSubmitting(false); }
-  }
   return <main className="public-page">
     <PageHero fallback={fallback} page={page} />
     <section className="public-page-section public-contact">
@@ -231,46 +158,7 @@ function ContactPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" 
           <div><span>LOCATION</span><strong>{contact.address}</strong></div>
         </div>
       </div>
-      <form className="public-contact-form" onSubmit={submit}>
-        <div className="public-form-grid"><label>Full name<input name="name" required maxLength={200} autoComplete="name" placeholder="Your name" /></label><label>Email address<input name="email" type="email" required maxLength={254} autoComplete="email" placeholder="you@company.com" /></label></div>
-        <label>Phone number <span>(optional)</span><input name="phone" type="tel" maxLength={50} autoComplete="tel" placeholder="+91 00000 00000" /></label>
-        <div className="public-form-grid">
-          <label>What do you need?
-            <select name="service" value={service} onChange={event => setService(event.target.value)}>
-              <option value="">Select a service</option>
-              <option>Website development</option>
-              <option>Custom software / app</option>
-              <option>Digital marketing &amp; lead generation</option>
-              <option>SEO &amp; local business optimisation</option>
-              <option>Hiring support</option>
-              <option>Something else</option>
-            </select>
-          </label>
-          <label>Budget range <span>(optional)</span>
-            <select name="budget" defaultValue="">
-              <option value="">Prefer not to say yet</option>
-              <option>Under ₹25,000</option>
-              <option>₹25,000 – ₹50,000</option>
-              <option>₹50,000 – ₹1,00,000</option>
-              <option>Above ₹1,00,000</option>
-              <option>Not sure yet</option>
-            </select>
-          </label>
-        </div>
-        <label>Preferred contact method
-          <select name="preferredContact" defaultValue="">
-            <option value="">No preference</option>
-            <option>Phone call</option>
-            <option>WhatsApp</option>
-            <option>Email</option>
-          </select>
-        </label>
-        <label>How can we help?<textarea name="message" required minLength={20} maxLength={10000} rows={7} placeholder="Tell us about your project, goals, timeline or hiring needs..." /></label>
-        {error && <p className="public-form-error" role="alert">{error}</p>}
-        {message && <p className="public-form-success" role="status">{message}</p>}
-        <p className="public-form-privacy">Your details are used only to respond to this enquiry. See our <Link href="/privacy">Privacy Policy</Link>.</p>
-        <button className="home-cta home-cta-primary" type="submit" disabled={submitting}><span>{submitting ? "Sending…" : "Send inquiry"}</span><b>→</b></button>
-      </form>
+      <Enquiry />
     </section>
   </main>;
 }

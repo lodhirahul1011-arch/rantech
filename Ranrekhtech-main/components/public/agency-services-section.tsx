@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef } from "react";
+import { quote } from "@/lib/public/packages";
 import Link from "next/link";
 import { ArrowUpRight, Code2, Globe, PenTool, ShoppingCart, Smartphone, Wrench } from "lucide-react";
 import { gsap } from "gsap";
@@ -145,7 +146,7 @@ export function AgencyServicesSection() {
                         <li key={deliverable}><span />{deliverable}</li>
                       ))}
                     </ul>
-                    <Link href={`/contact?service=${encodeURIComponent(service.title)}`} aria-label={`Discuss ${service.title} with our team`}>
+                    <Link href={quote(service.title)} aria-label={`Discuss ${service.title} with our team`}>
                       Discuss this service
                       <ArrowUpRight aria-hidden="true" />
                     </Link>

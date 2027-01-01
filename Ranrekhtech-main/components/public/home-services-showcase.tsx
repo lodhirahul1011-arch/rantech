@@ -1,4 +1,5 @@
 "use client";
+import { quote,topic } from "@/lib/public/packages";
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
@@ -60,7 +61,7 @@ export function HomeServicesShowcase({ section, companyName }: { section: Showca
         <div className="service-showcase-progress" aria-hidden="true"><span ref={progress} /></div>
         <div className="service-showcase-panels">{section.items.map((item, i) => <article key={i} className="service-showcase-panel" hidden={enhanced && active !== i} data-service-index={i} aria-labelledby={"showcase-service-" + i}>
           <div className="service-showcase-visual"><ServiceVisual item={item} companyName={companyName} /></div>
-          <div className="service-showcase-copy"><span className="service-showcase-number">{String(i + 1).padStart(2, "0")}</span><p className="service-showcase-name">{item.title}</p><h3 id={"showcase-service-" + i}>{item.subtitle}</h3><p className="service-showcase-description">{item.body}</p><ul className="service-showcase-features">{item.preview.workflow.map((f, j) => <li key={j}>{f}</li>)}</ul><div className="service-showcase-buttons">{item.buttons.map((button, j) => <Link key={j} href={button.href} className={"showcase-button " + (button.variant === "primary" ? "is-primary" : "is-secondary")}>{button.label}<HomeIcon /></Link>)}</div></div>
+          <div className="service-showcase-copy"><span className="service-showcase-number">{String(i + 1).padStart(2, "0")}</span><p className="service-showcase-name">{item.title}</p><h3 id={"showcase-service-" + i}>{item.subtitle}</h3><p className="service-showcase-description">{item.body}</p><ul className="service-showcase-features">{item.preview.workflow.map((f, j) => <li key={j}>{f}</li>)}</ul><div className="service-showcase-buttons">{item.buttons.map((button, j) => <Link key={j} href={button.href === "/contact" ? quote(topic(item.title)) : button.href} className={"showcase-button " + (button.variant === "primary" ? "is-primary" : "is-secondary")}>{button.label}<HomeIcon /></Link>)}</div></div>
         </article>)}</div>
         {enhanced && <nav className="service-showcase-navigation" aria-label="Service showcase">{section.items.map((item, i) => <button key={i} type="button" aria-current={active === i ? "step" : undefined} onClick={() => choose(i)}><span>{String(i + 1).padStart(2, "0")}</span>{item.title}</button>)}</nav>}
       </div>
