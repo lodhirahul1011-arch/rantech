@@ -4,7 +4,7 @@ import type { Metadata } from "next";
 import { loadPublicHome } from "@/lib/home/store";
 import { SiteHeader } from "@/components/public/site-header";
 import { Benefits, Process } from "@/components/public/studio";
-import { Work } from "@/components/public/work";
+// import { Work } from "@/components/public/work";
 import { Enquiry } from "@/components/public/enquiry";
 import { expandedFaq } from "@/lib/public/packages";
 import { HomeBlogs } from "@/components/public/home-blogs";
@@ -57,7 +57,7 @@ async function PublishedHome() {
           section={data.serviceShowcase}
           companyName={data.companyName}
         />
-        <Work />
+        {/* <Work /> */}
       </>
     ),
     "service-features": <Process />,

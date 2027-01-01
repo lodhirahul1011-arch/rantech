@@ -73,7 +73,7 @@ export function HomeFooter({
               {tagline && <span>{tagline}</span>}
             </Link>
             <nav className="foot-links" aria-label="Explore">
-              <Link href="/#work">Our Work</Link>
+              {/* <Link href="/#work">Our Work</Link> */}
               <Link href="/services#packages">Packages</Link>
             </nav>
           </div>
