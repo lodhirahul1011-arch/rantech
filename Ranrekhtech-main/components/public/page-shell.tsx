@@ -22,7 +22,7 @@ export function headerDataFromHome(home: PublicHomeData | null): HeaderData {
     ticker: null,
     offers: [],
     navigation: [
-      { title: "Home", link: "/" }, { title: "About Us", link: "/#about" }, { title: "Services", link: "/services" },
+      { title: "Home", link: "/" }, { title: "About Us", link: "/about" }, { title: "Services", link: "/services" },
       { title: "Blogs", link: "/blog" }, { title: "Hiring Support", link: "/hiring" }, { title: "Offers", link: "/offers" }, { title: "Contact Us", link: "/contact" },
     ],
   };

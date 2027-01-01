@@ -25,7 +25,7 @@ export function normalizeSiteHref(href: string, label = ""): string {
   const value = (href || "").trim();
   const name = label.trim().toLowerCase();
   if (name === "articles" || name === "blogs" || name === "blog") return "/blog";
-  if (name === "about us" || name === "about") return "/#about";
+  if (name === "about us" || name === "about" || value === "/#about" || value === "#about") return "/about";
   if (name === "services") return "/services";
   if (value.startsWith("#")) return `/${value}`;
   if (value === "/about") return "/#about";

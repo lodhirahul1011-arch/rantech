@@ -1,3 +1,5 @@
+import { HomeAbout } from "@/components/public/home-about";
+import { initialHomeAbout } from "@/lib/home/about-seed";
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -109,8 +111,14 @@ export default async function PublicPage({ params }: { params: Promise<{ slug: s
   return (
     <div className={slug === "contact" ? "home-site contact-page-site" : "home-site"}>
       <SiteHeader data={headerData} />
-      <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: breadcrumbNames[slug] || fallback.eyebrow, path: `/${slug}` }]} />
-      <DetailPage slug={slug} fallback={fallback} page={page} home={home} hiringPosts={hiringPosts} />
+      {!["hiring", "blog", "contact", "offers", "services", "about"].includes(slug) && <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: breadcrumbNames[slug] || fallback.eyebrow, path: `/${slug}` }]} />}
+      {slug === "about" ? (
+        <main className="about-page">
+          <HomeAbout standalone section={home?.about ?? initialHomeAbout} />
+        </main>
+      ) : (
+        <DetailPage slug={slug} fallback={fallback} page={page} home={home} hiringPosts={hiringPosts} />
+      )}
       <DetailFooter home={home} />
     </div>
   );

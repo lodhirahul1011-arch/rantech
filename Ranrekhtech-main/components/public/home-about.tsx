@@ -1,12 +1,13 @@
 import Image from "next/image";
 import type { PublicHomeData } from "@/lib/home/store";
-export function HomeAbout({ section }: { section: NonNullable<PublicHomeData["about"]> }) {
+export function HomeAbout({ section, standalone = false }: { standalone?: boolean; section: NonNullable<PublicHomeData["about"]> }) {
+  const Heading = standalone ? "h1" : "h2";
   const [intro, journey, badge] = section.items;
   return <section id="about" className="home-about" aria-labelledby="home-about-title">
     <div className="home-about-inner">
       <header className="home-about-heading">
-        {intro?.title && <p className="home-about-eyebrow">{intro.title}</p>}
-        <h2 id="home-about-title">{section.title}</h2>
+        {!standalone && intro?.title && <p className="home-about-eyebrow">{intro.title}</p>}
+        <Heading id="home-about-title">{section.title}</Heading>
         {section.subtitle && <p className="home-about-intro">{section.subtitle}</p>}
       </header>
       <div className={"home-about-grid" + (!section.image ? " home-about-text-only" : "")}>

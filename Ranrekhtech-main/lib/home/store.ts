@@ -44,7 +44,21 @@ export async function loadHomeEditor(): Promise<HomeEditorData> {
   });
 }
 export const loadPublicHome = cache(async () => {
-  if (!process.env.MONGODB_URI) return null;
+  if (!process.env.MONGODB_URI) {
+    if (process.env.NODE_ENV !== "development") return null;
+    const { initialHomeBlogs, initialHomeFaq, initialHomeFooter } = await import("./end-seed");
+    const { initialHomeServices } = await import("./services-seed");
+    const { initialHomeAbout } = await import("./about-seed");
+    return {
+      ...initialHome, ...initialHome.branding, companyName: "RanRek Technologies",
+      sectionOrder: ["hero", "about", "service-showcase", "service-features", "blog-preview", "faq", "footer"],
+      navigation: initialHome.navigation.items, ticker: null, offers: [], socialLinks: [],
+      contact: {email:"info.ranrekhtech@gmail.com",phone:"+91 79742 66346",whatsapp:"+917974266346",address:"Bhopal, Madhya Pradesh"},
+      about: initialHomeAbout, serviceShowcase: { ...initialHomeServices, items: initialHomeServices.items.map(item => ({ ...item, preview: item.preview ?? emptyPreview })) }, serviceFeatures: null,
+      blogs: initialHomeBlogs, faq: { ...initialHomeFaq, type: "faq", items: initialHomeFaq.items.map(item => ({ ...item, preview: item.preview ?? emptyPreview })) }, footer: initialHomeFooter,
+      stats: null, testimonials: null, comparison: null
+    };
+  }
   await connectDB();
   const page = await PageModel.findOne({ slug: "home", published: true });
   if (!page) return null;

@@ -1,5 +1,6 @@
 "use client";
 
+import { Mail, Phone, MessageCircle, MapPin } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
 import { HomeServiceFeatures } from "./home-service-features";
@@ -44,9 +45,9 @@ export function DetailPage({ slug, fallback, page, home, hiringPosts }: DetailPa
   return <ContentPage slug={slug} fallback={fallback} page={page} home={home} />;
 }
 
-function PageHero({ fallback, page }: { fallback: DetailPageProps["fallback"]; page: PublicPageData | null }) {
+function PageHero({ fallback, page, showEyebrow = true }: { showEyebrow?: boolean; fallback: DetailPageProps["fallback"]; page: PublicPageData | null }) {
   return <section className="public-page-hero">
-    <p className="public-page-eyebrow">{fallback.eyebrow}</p>
+    {showEyebrow && <p className="public-page-eyebrow">{fallback.eyebrow}</p>}
     <h1>{page?.title || fallback.title}</h1>
     <p className="public-page-intro">{page?.sections.find(section => section.body)?.body || fallback.description}</p>
     <ul className="public-page-highlights">{fallback.highlights.map(highlight => <li key={highlight}><span>✓</span>{highlight}</li>)}</ul>
@@ -55,8 +56,11 @@ function PageHero({ fallback, page }: { fallback: DetailPageProps["fallback"]; p
 
 function ServicesPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" | "page" | "home">) {
   return <main className="public-page service-landing-page">
-    <PageHero fallback={fallback} page={page} />
-    <Packages /><AgencyServicesSection />{home?.serviceFeatures && <HomeServiceFeatures section={home.serviceFeatures} />}
+    <div className="services-overview">
+      <PageHero showEyebrow={false} fallback={fallback} page={page} />
+      <Packages />
+    </div>
+    <AgencyServicesSection />{home?.serviceFeatures && <HomeServiceFeatures section={home.serviceFeatures} />}
   </main>;
 }
 
@@ -72,13 +76,13 @@ function ContentPage({ slug, fallback, page, home }: Omit<DetailPageProps, "hiri
   const cards = slug === "blog" && blogItems.length ? blogItems : sectionItems;
   const hasCMSCards = cards.length > 0;
   return <main className="public-page">
-    <PageHero fallback={fallback} page={page} />
+    {slug !== "blog" && <PageHero fallback={fallback} page={page} />}
     {slug === "blog" ? (
       <section className="public-page-section public-insights">
-        <div className="public-section-heading">
-          <p>RanRek Journal</p>
-          <h2>Useful ideas for better digital decisions</h2>
-        </div>
+        <header className="journal-intro">
+          <h1>{page?.title || fallback.title.replace(/^Blog: /, "")}</h1>
+          <p>{page?.sections.find(section => section.body)?.body || fallback.description}</p>
+        </header>
         {hasCMSCards ? <div className="public-editorial-grid">
           {cards.slice(0, 3).map((item, index) => <article className="public-editorial-card" key={`${item.title}-${index}`}>
             <div className="public-editorial-art" aria-hidden="true">{blogItems.length && home?.blogs?.items[index]?.image ? <Image src={home.blogs.items[index].image} alt="" fill sizes="(max-width:760px) 92vw, 34vw" unoptimized={home.blogs.items[index].image.startsWith("/api/media/")} /> : <span>{String(index + 1).padStart(2, "0")}</span>}</div>
@@ -143,12 +147,34 @@ function HiringPage({ fallback, page, hiringPosts }: Pick<DetailPageProps, "fall
 
 function OffersPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" | "page" | "home">) {
   const offers = home?.offers ?? [];
-  return <main className="public-page">
-    <PageHero fallback={fallback} page={page} />
-    <section className="public-page-section public-offers">
-      <div className="public-section-heading"><p>Start here</p><h2>Begin with a free consultation</h2></div>
-      {offers.length ? <div className="public-offers-grid">{offers.map((offer, index) => <article className={index === 0 ? "public-offer-card is-featured" : "public-offer-card"} key={offer.id}><div className="public-offer-top"><span>RanRek offer</span><strong>{offer.percent}%<small>OFF</small></strong></div><h3>{offer.title}</h3><p>{offer.text}</p><Link href="/contact">Discuss this offer <span>→</span></Link></article>)}</div> : <><div className="public-page-grid">{[["1. Tell us your goal", "Share what you want to build, improve or hire for — a website, software, marketing, SEO or a new team member. A few lines are enough to start."], ["2. Get a clear plan", "We discuss priorities, scope and a practical approach, then prepare a clear proposal for the agreed work — no obligation to proceed."], ["3. Build, launch, grow", "We deliver in agreed milestones, keep communication direct, and agree support options with you after launch."]].map(step => <article className="public-page-card" key={step[0]}><h3>{step[0]}</h3><p>{step[1]}</p></article>)}</div><div className="public-empty-state"><h3>Not sure where to start?</h3><p>Book a free consultation and we will help you map the next step for your business. Current promotions, when available, will be listed on this page.</p><Link className="home-cta home-cta-primary" href="/contact">Request a free consultation <span>→</span></Link></div></>}
-    </section>
+  const steps = [
+    ["Tell us your goal", "Share a few lines about the website, software, marketing campaign or new hire you have in mind."],
+    ["Get a clear plan", "We discuss priorities and scope, then send you a proposal. You decide whether to proceed."],
+    ["Build, launch, grow", "We agree on milestones, keep you updated and plan the support you need after launch."],
+  ];
+  return <main className="consultation-page">
+    <header className="consultation-heading">
+      <h1>{page?.title || fallback.title}</h1>
+      <p>{page?.sections.find(section => section.body)?.body || fallback.description}</p>
+    </header>
+    {offers.length ? (
+      <div className="public-offers-grid">{offers.map((offer, index) => <article className={index === 0 ? "public-offer-card is-featured" : "public-offer-card"} key={offer.id}><div className="public-offer-top"><span>RanRek offer</span><strong>{offer.percent}%<small>OFF</small></strong></div><h3>{offer.title}</h3><p>{offer.text}</p><Link href="/contact">Discuss this offer <span>→</span></Link></article>)}</div>
+    ) : (
+      <>
+        <ol className="consultation-steps" aria-label="How it works">
+          {steps.map(([title, body], index) => (
+            <li key={title}>
+              <span aria-hidden="true">0{index + 1}</span>
+              <h2>{title}</h2>
+              <p>{body}</p>
+            </li>
+          ))}
+        </ol>
+        <Link className="home-cta home-cta-primary" href="/contact">
+          Request a free consultation <span aria-hidden="true">&rarr;</span>
+        </Link>
+      </>
+    )}
   </main>;
 }
 
@@ -159,23 +185,31 @@ function ContactPage({ fallback, page, home }: Pick<DetailPageProps, "fallback" 
     address: formatAddress(home?.contact.address || ""),
     whatsapp: home?.contact.whatsapp || "+917974266346",
   };
-  return <main className="public-page">
-    <PageHero fallback={fallback} page={page} />
-    <section className="public-page-section public-contact">
-      <div className="public-contact-copy">
-        <p className="public-contact-eyebrow">Start a conversation</p>
-        <h2>Tell us what you want to build, improve or hire for.</h2>
-        <p>Share a few details and our team will help you define the next clear step.</p>
-        <div className="public-contact-details">
-          <a href={`mailto:${contact.email}`}><span>EMAIL</span><strong>{contact.email}</strong></a>
-          <a href="mailto:lodhirahul7002@gmail.com"><span>EMAIL</span><strong>lodhirahul7002@gmail.com</strong></a>
-          <a href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}><span>PHONE</span><strong>{contact.phone}</strong></a>
-          <a href="tel:+917692937264"><span>PHONE</span><strong>+91 76929 37264</strong></a>
-          <a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer"><span>WHATSAPP</span><strong>Chat with our team</strong></a>
-          <div><span>LOCATION</span><strong>{contact.address}</strong></div>
+  return <main className="contact-layout">
+    <section className="contact-info">
+      <h1>{page?.title || fallback.title}</h1>
+      <p>{page?.sections.find(section => section.body)?.body || fallback.description}</p>
+      <dl>
+        <div>
+          <dt><Mail />Email</dt>
+          <dd><a href={`mailto:${contact.email}`}>{contact.email}</a></dd>
+          <dd><a href="mailto:lodhirahul7002@gmail.com">lodhirahul7002@gmail.com</a></dd>
         </div>
-      </div>
-      <Enquiry />
+        <div>
+          <dt><Phone />Phone</dt>
+          <dd><a href={`tel:${contact.phone.replace(/[^+0-9]/g, "")}`}>{contact.phone}</a></dd>
+          <dd><a href="tel:+917692937264">+91 76929 37264</a></dd>
+        </div>
+        <div>
+          <dt><MessageCircle />WhatsApp</dt>
+          <dd><a href={`https://wa.me/${contact.whatsapp.replace(/\D/g, "")}`} target="_blank" rel="noreferrer">Chat with our team &rarr;</a></dd>
+        </div>
+        <div>
+          <dt><MapPin />Location</dt>
+          <dd>{contact.address}</dd>
+        </div>
+      </dl>
     </section>
+    <Enquiry />
   </main>;
 }

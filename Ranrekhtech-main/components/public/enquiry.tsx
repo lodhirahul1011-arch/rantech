@@ -152,6 +152,17 @@ export function Enquiry({ quick = false }: { quick?: boolean }) {
           placeholder="+91 00000 00000"
         />
       </label>
+      {!quick && (
+        <label>
+          Preferred contact method
+          <select name="preferredContact" defaultValue="">
+            <option value="">No preference</option>
+            <option>Phone call</option>
+            <option>WhatsApp</option>
+            <option>Email</option>
+          </select>
+        </label>
+      )}
       <div className="public-form-grid">
         <label>
           What do you need?
@@ -179,17 +190,6 @@ export function Enquiry({ quick = false }: { quick?: boolean }) {
           </select>
         </label>
       </div>
-      {!quick && (
-        <label>
-          Preferred contact method
-          <select name="preferredContact" defaultValue="">
-            <option value="">No preference</option>
-            <option>Phone call</option>
-            <option>WhatsApp</option>
-            <option>Email</option>
-          </select>
-        </label>
-      )}
       <label>
         Project description (20 characters minimum)
         <textarea

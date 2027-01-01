@@ -63,11 +63,11 @@ export function HomeHero({ data }: { data: PublicHomeData }) {
       </div>
       <p className="home-preview-caption">{item.preview.caption}</p>
       <div className="home-carousel-controls">
-        <div role="tablist" aria-label="Service previews" className="home-service-tabs" onKeyDown={event => {
+        <div role="tablist" aria-label="Service previews" className="hero-preview-dots" onKeyDown={event => {
           const current = Number((event.target as HTMLElement).closest("button")?.dataset.index ?? active);
           const next = event.key === "ArrowRight" ? (current + 1) % count : event.key === "ArrowLeft" ? (current - 1 + count) % count : event.key === "Home" ? 0 : event.key === "End" ? count - 1 : -1;
           if (next >= 0) { event.preventDefault(); choose(next); document.getElementById("home-service-tab-" + next)?.focus(); }
-        }}>{hero.items.map((service, i) => <button role="tab" data-index={i} id={"home-service-tab-" + i} aria-selected={active === i} aria-controls="home-service-panel" tabIndex={active === i ? 0 : -1} key={i} type="button" onClick={() => choose(i)} className={active === i ? "is-current" : ""}><HomeIcon name={service.icon} /><span>{service.title}</span><i /></button>)}</div>
+        }}>{hero.items.map((service, i) => <button role="tab" aria-label={service.title} data-index={i} id={"home-service-tab-" + i} aria-selected={active === i} aria-controls="home-service-panel" tabIndex={active === i ? 0 : -1} key={i} type="button" onClick={() => choose(i)} className={active === i ? "is-current" : ""} />)}</div>
         <button type="button" className="home-playback" aria-label={paused || reduced ? "Play service previews" : "Pause service previews"} disabled={reduced} onClick={() => setPaused(!paused)}>{paused || reduced ? "▶" : "Ⅱ"}</button>
       </div>
     </div>}
