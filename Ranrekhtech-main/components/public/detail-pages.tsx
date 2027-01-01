@@ -80,7 +80,7 @@ function ContentPage({ slug, fallback, page, home }: Omit<DetailPageProps, "hiri
           <h2>Useful ideas for better digital decisions</h2>
         </div>
         {hasCMSCards ? <div className="public-editorial-grid">
-          {cards.map((item, index) => <article className={`public-editorial-card ${index === 0 ? "is-featured" : ""}`} key={`${item.title}-${index}`}>
+          {cards.slice(0, 3).map((item, index) => <article className="public-editorial-card" key={`${item.title}-${index}`}>
             <div className="public-editorial-art" aria-hidden="true">{blogItems.length && home?.blogs?.items[index]?.image ? <Image src={home.blogs.items[index].image} alt="" fill sizes="(max-width:760px) 92vw, 34vw" unoptimized={home.blogs.items[index].image.startsWith("/api/media/")} /> : <span>{String(index + 1).padStart(2, "0")}</span>}</div>
             <div className="public-editorial-copy">
               {item.subtitle && <p className="public-editorial-topic">{item.icon} {item.subtitle}</p>}
@@ -90,7 +90,7 @@ function ContentPage({ slug, fallback, page, home }: Omit<DetailPageProps, "hiri
             </div>
           </article>)}
         </div> : <div className="public-editorial-grid">
-          {["Technology", "Digital growth", "SEO", "Global hiring"].map((topic, index) => <article className={index === 0 ? "public-editorial-card is-featured" : "public-editorial-card"} key={topic}>
+          {["Technology", "Digital growth", "SEO"].map((topic, index) => <article className="public-editorial-card" key={topic}>
             <div className="public-editorial-art" aria-hidden="true"><span>{String(index + 1).padStart(2, "0")}</span></div>
             <div className="public-editorial-copy"><p className="public-editorial-topic">RanRek insight</p><h3>{topic}</h3><p>Practical guidance for choosing, building and improving the right digital experience.</p><Link href="/contact">Talk to our team <span>→</span></Link></div>
           </article>)}
