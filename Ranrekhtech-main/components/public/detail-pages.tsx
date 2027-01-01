@@ -109,18 +109,35 @@ function ContentPage({ slug, fallback, page, home }: Omit<DetailPageProps, "hiri
 }
 
 function HiringPage({ fallback, page, hiringPosts }: Pick<DetailPageProps, "fallback" | "page" | "hiringPosts">) {
-  return <main className="public-page">
-    <PageHero fallback={fallback} page={page} />
-    <section className="public-page-section public-career">
-      <div className="public-section-heading"><p>Hiring support</p><h2>The right people for your next chapter</h2></div>
-      <div className="public-career-values">
-        {[["01", "Define the role clearly", "We help you turn a hiring need into a clear role brief: responsibilities, must-have skills and what success looks like."], ["02", "Reach the right candidates", "Sourcing and screening support across locations, so you meet people who fit the role and your team."], ["03", "Decide with confidence", "Structured shortlists and interview coordination, with clear communication at every step."]].map(value => <article key={value[0]}><span>{value[0]}</span><h3>{value[1]}</h3><p>{value[2]}</p></article>)}
-      </div>
-      <div className="public-jobs">
-        <div className="public-jobs-heading"><h2>Roles we are currently hiring for</h2><p>{hiringPosts.length ? `${hiringPosts.length} active role${hiringPosts.length === 1 ? "" : "s"}` : "Tell us about the role you need to fill"}</p></div>
-        {hiringPosts.length ? hiringPosts.map(post => <article className="public-job" key={post.id}><div><h3>{post.title}</h3><p>{post.location} · {post.type}</p></div><p>{post.description}</p><Link href="/contact">Apply or ask <span>→</span></Link></article>) : <div className="public-empty-state"><h3>Need to hire for your team?</h3><p>Share the role, location and timeline, and we will help you plan the next step. Candidates can also send their profile for future roles.</p><Link className="home-cta home-cta-primary" href="/contact">Discuss your hiring need <span>→</span></Link></div>}
-      </div>
-    </section>
+  const steps = [
+    ["Define the role", "Set responsibilities, essential skills and what success looks like for your new hire."],
+    ["Find the right candidates", "We source and screen candidates across locations against your role brief."],
+    ["Choose your next hire", "Compare shortlists and coordinate interviews with our team."],
+  ];
+  return <main className="public-page hiring-page">
+    <div className="hiring-overview">
+      <section className="hiring-intro">
+        <p className="public-page-eyebrow">{fallback.eyebrow}</p>
+        <h1>{page?.title || fallback.title}</h1>
+        <p>{page?.sections.find(section => section.body)?.body || fallback.description}</p>
+        <Link href="/contact" className="home-cta home-cta-primary">Discuss your hiring needs <span aria-hidden="true">?</span></Link>
+        {!hiringPosts.length && <p className="hiring-note">Looking for work? <Link href="/contact">Share your profile</Link> for future roles.</p>}
+      </section>
+      <ol className="hiring-steps" aria-label="Hiring process">
+        {steps.map(([title, description], index) => (
+          <li key={title}>
+            <span aria-hidden="true">0{index + 1}</span>
+            <div><h2>{title}</h2><p>{description}</p></div>
+          </li>
+        ))}
+      </ol>
+      {hiringPosts.length > 0 && (
+        <details className="hiring-openings">
+          <summary>View open roles ({hiringPosts.length})</summary>
+          {hiringPosts.map(post => <article className="public-job" key={post.id}><div><h3>{post.title}</h3><p>{post.location} · {post.type}</p></div><p>{post.description}</p><Link href="/contact">Apply or ask <span>→</span></Link></article>)}
+        </details>
+      )}
+    </div>
   </main>;
 }
 
