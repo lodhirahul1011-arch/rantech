@@ -502,7 +502,9 @@ async function main() {
   await adminPage.getByLabel("Answer 1", { exact: true }).fill("Start with a conversation about your priorities and agree on scope.");
   await adminPage.getByRole("button", { name: "Save section", exact: true }).click();
   await expect(adminPage.getByRole("status")).toHaveText("Section saved.");
-  await page.reload();
+  // Start a new document so Chromium does not restore previously toggled details.
+  await page.goto("about:blank");
+  await page.goto(origin);
   await expect(faqs.locator("details")).toHaveCount(5);
   await expect(faqs.locator("details").first()).toHaveAttribute("open", "");
   await faqs.locator("summary").nth(1).click();
@@ -594,9 +596,10 @@ async function main() {
   await expect(page.locator(".home-hero .home-dashboard-image:visible")).toBeVisible();
   const dashboardImage = page.locator(".home-hero .home-dashboard-image:visible");
   await dashboardImage.scrollIntoViewIfNeeded();
-  await expect(dashboardImage).toHaveAttribute("src", /^\/api\/media\//);
-  const imageURL = await page.locator(".home-hero .home-dashboard-image:visible").getAttribute("src");
-  assert.ok(imageURL?.startsWith("/api/media/"));
+  const uploaded = new URL((await dashboardImage.getAttribute("src")) || "", origin);
+  assert.equal(uploaded.origin, origin);
+  const imageURL = uploaded.pathname;
+  assert.ok(imageURL.startsWith("/api/media/"));
   assert.equal((await context.request.get(origin + imageURL)).status(), 200);
   assert.ok(await db.collection("audit_logs").countDocuments({ action: "home.update", user: userId }));
   const csrf = (await (await admin.request.get(origin + "/api/admin/auth/csrf")).json()).csrf;
