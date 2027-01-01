@@ -11,6 +11,7 @@ import {
 } from "@/lib/public/seo";
 import "./globals.css";
 import "./home-end.css";
+import "./studio.css";
 
 export const metadata: Metadata = {
   ...pageMetadata({

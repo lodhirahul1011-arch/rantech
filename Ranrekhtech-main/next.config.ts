@@ -35,6 +35,8 @@ const nextConfig: NextConfig = {
       { source: "/home", destination: "/", permanent: true },
     ];
   },
+  // Include CMS metadata in the initial head for crawlers and link previews.
+  htmlLimitedBots: /.*/,
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: { root: process.cwd(), rules: { "*.css": { loaders: ["@tailwindcss/turbopack"], as: "*.css" } } },

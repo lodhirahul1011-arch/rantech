@@ -2,10 +2,13 @@ import type { MetadataRoute } from "next";
 import { connection } from "next/server";
 import { loadPublicHome } from "@/lib/home/store";
 import { slugify } from "@/lib/public/site-utils";
+import { packages } from "@/lib/public/packages";
 import { absoluteUrl } from "@/lib/public/seo";
 
 
 const STATIC_ROUTES: { path: string; changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]; priority: number }[] = [
+  ...packages.map(([slug])=>({path:"/services/"+slug,changeFrequency:"monthly" as const,priority:0.8})),
+  {path:"/work/ranrek",changeFrequency:"monthly",priority:0.8},
   { path: "/", changeFrequency: "weekly", priority: 1 },
   { path: "/services", changeFrequency: "monthly", priority: 0.9 },
   { path: "/contact", changeFrequency: "monthly", priority: 0.9 },

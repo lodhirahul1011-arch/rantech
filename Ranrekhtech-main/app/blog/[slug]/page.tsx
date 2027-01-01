@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import { topic,quote } from "@/lib/public/packages";
 import Link from "next/link";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
@@ -38,6 +39,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   const post = await findPost(slug);
   if (!post) notFound();
 
+  const related = ((await loadPublicHome())?.blogs?.items ?? []).filter(item=>item.title!==post.title).sort((a,b)=>Number(b.icon===post.icon)-Number(a.icon===post.icon)).slice(0,2);
   return (
     <PageShell>
       <Breadcrumbs items={[{ name: "Home", path: "/" }, { name: "Blog", path: "/blog" }, { name: post.title, path: `/blog/${slug}` }]} />
@@ -65,11 +67,11 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </div>
           <div className="public-article-cta">
             <p>Want help applying this to your business?</p>
-            <Link className="home-cta home-cta-primary" href="/contact">Talk to our team <span>→</span></Link>
+            <Link className="home-cta home-cta-primary" href={quote(topic(post.icon+" "+post.title))}>Talk to our team <span>→</span></Link>
             <Link href="/services">Explore our services</Link>
             <Link href="/blog">← All articles</Link>
           </div>
-        </article>
+        {related.length>0 && <aside className="related"><h2>Related articles</h2>{related.map(item=><Link key={item.title} href={"/blog/"+slugify(item.title)}>{item.title} &rarr;</Link>)}</aside>}</article>
       </main>
     </PageShell>
   );

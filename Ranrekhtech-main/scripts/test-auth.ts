@@ -194,7 +194,15 @@ async function main() {
   await db.collection<{ _id: string; expiresAt: Date }>("admin_sessions").updateOne({ _id: digest(active.value) }, { $set: { expiresAt: new Date(0) } });
   assert.equal((await page.request.get(origin + "/admin", { maxRedirects: 0 })).status(), 307);
   await db.collection("auth_limits").deleteMany({});
-  const burst = await Promise.all(Array.from({ length: 8 }, () => post(page, "login", { identifier: "emailadmin", password: "incorrect" })));
+  // All parallel requests share the same browser cookie and CSRF token.
+  const { csrf: burstToken } = await (await page.request.get(origin + "/api/admin/auth/csrf")).json();
+  const burst = await Promise.all(Array.from({ length: 8 }, async () => {
+    const response = await page.request.post(origin + "/api/admin/auth/login", {
+      headers: { origin, "x-csrf-token": burstToken },
+      data: { identifier: "emailadmin", password: "incorrect" },
+    });
+    return { status: response.status() };
+  }));
   assert.equal(burst.filter(result => result.status === 401).length, 5, "only five concurrent checks allowed");
   assert.equal(burst.filter(result => result.status === 429).length, 3, "concurrent overflow locked");
   await db.collection("auth_limits").deleteMany({});

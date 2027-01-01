@@ -53,7 +53,7 @@ async function main() {
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Your ambition. Our expertise.");
   await expect(page.locator(".home-hero").getByText("Rooted in Values. Driven by Technology.", { exact: true })).toBeVisible();
   const nav = page.getByRole("navigation", { name: "Main navigation", exact: true });
-  for (const name of ["Home", "About Us", "Services", "Blogs", "Career", "Offers", "Contact Us"]) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+  for (const name of ["Home", "About Us", "Services", "Blogs", "Hiring Support", "Offers", "Contact Us"]) await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
   await expect(nav.getByRole("link", { name: "About Us", exact: true })).toHaveAttribute("href", "/#about");
   await expect(page.locator(".home-offer-percent").first()).toHaveText("20%");
   assert.ok(!(await page.locator("body").innerText()).includes("Expired offer"));
@@ -246,6 +246,7 @@ async function main() {
   if (await page.locator("html").evaluate(el => el.classList.contains("dark"))) await page.getByRole("button", { name: "Switch to light mode" }).click();
   await context.route("https://www.youtube-nocookie.com/**", route => route.fulfill({ contentType: "text/html", body: "<html><body>Isolated video frame</body></html>" }));
   await adminPage.getByRole("tab", { name: "Testimonials", exact: true }).click();
+  await adminPage.getByLabel("Show section", { exact: true }).check();
   await adminPage.getByRole("button", { name: "Add testimonial", exact: true }).click();
   const fullReview = "Browser test fixture: " + "The team listened carefully and helped us build a practical workflow. ".repeat(12) + "End of full success story.";
   await adminPage.getByLabel("Customer name 1", { exact: true }).fill("Test customer A");
@@ -290,6 +291,7 @@ async function main() {
   await adminPage.getByRole("button", { name: "Save section", exact: true }).click();
   await expect(adminPage.getByRole("status")).toHaveText("Section saved.");
   await adminPage.getByRole("tab", { name: "Stats", exact: true }).click();
+  await adminPage.getByLabel("Show section", { exact: true }).check();
   await adminPage.getByLabel("Stat value 1", { exact: true }).fill("42+");
   await adminPage.getByRole("button", { name: "Save section", exact: true }).click();
   await expect(adminPage.getByRole("status")).toHaveText("Section saved.");
@@ -312,7 +314,7 @@ async function main() {
   await adminPage.getByLabel("Show section", { exact: true }).check();
   await adminPage.getByRole("button", { name: "Save section", exact: true }).click();
   await expect(adminPage.getByRole("status")).toHaveText("Section saved.");
-  // Home comparison edits, accessible table semantics, matrix validation and visibility.
+  // CMS comparison values, benefit cards, matrix validation and visibility.
   await adminPage.getByRole("tab", { name: "Why RanRek", exact: true }).click();
   await adminPage.getByLabel("Company 5", { exact: true }).fill("RanRek test column");
   await adminPage.getByLabel("Row 1 company 5 text", { exact: true }).fill("A clear plan for your next project");
@@ -325,18 +327,19 @@ async function main() {
   await adminPage.getByRole("button", { name: "Save section", exact: true }).click();
   await expect(adminPage.getByRole("status")).toHaveText("Section saved.");
   await page.goto(origin);
-  const comparison = page.locator(".home-comparison:visible");
-  await expect(comparison.getByRole("columnheader", { name: "RanRek test column", exact: true })).toHaveClass("is-featured");
+  const comparison = page.locator(".benefits:visible");
+  await comparison.locator("summary").click();
+  await expect(comparison.locator("summary")).toContainText("RanRek test column");
   await expect(comparison).toContainText("A clear plan for your next project");
   await expect(comparison.getByRole("link", { name: "Request a project quote", exact: false })).toHaveAttribute("href", "/contact");
-  await page.locator(".home-comparison:visible").screenshot({ path: path.join(artifacts, "20-home-comparison.png") });
+  await page.locator(".benefits:visible").screenshot({ path: path.join(artifacts, "20-home-comparison.png") });
   await adminPage.getByRole("button", { name: "Add comparison row", exact: true }).click();
   await adminPage.getByLabel("Row label 9", { exact: true }).fill("Test row");
   for (let c = 1; c <= 5; c++) await adminPage.getByLabel("Row 9 company " + c + " text", { exact: true }).fill("Test cell " + c);
   await adminPage.getByRole("button", { name: "Move row 9 up", exact: true }).click();
   await adminPage.getByRole("button", { name: "Save section", exact: true }).click();
   await expect(adminPage.getByRole("status")).toHaveText("Section saved.");
-  await page.reload(); await expect(comparison.getByRole("rowheader").nth(7)).toHaveText("Test row");
+  await page.reload(); await expect(comparison.locator("details strong").nth(7)).toHaveText("Test row");
   await adminPage.getByRole("button", { name: "Remove row 8", exact: true }).click();
   await adminPage.getByRole("button", { name: "Save section", exact: true }).click();
   await expect(adminPage.getByRole("status")).toHaveText("Section saved.");
@@ -348,10 +351,8 @@ async function main() {
   assert.equal((await admin.request.put(origin + "/api/admin/pages/home/sections", { headers: { origin, "x-csrf-token": matrixCsrf }, data: { operation: "save", id: matrixSection.id, revision: matrixWorkspace.revision, section: malformedMatrix } })).status(), 400, "reject incomplete matrix rows on server");
   await page.setViewportSize({ width: 390, height: 844 });
   await page.reload();
-  const scrollRegion = comparison.getByRole("region");
-  assert.ok(await scrollRegion.evaluate(el => el.scrollWidth > el.clientWidth), "mobile table scrolls inside its own region");
+  await expect(comparison.locator("article")).toHaveCount(3);
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), "comparison does not overflow the page");
-  await scrollRegion.focus(); await page.keyboard.press("End");
   await comparison.screenshot({ path: path.join(artifacts, "21-home-comparison-mobile.png") });
   await adminPage.getByLabel("Show section", { exact: true }).uncheck();
   await adminPage.getByRole("button", { name: "Save section", exact: true }).click();
@@ -426,7 +427,7 @@ async function main() {
   await expect(adminPage.getByLabel("Feature title", { exact: true })).toHaveValue("Custom workflows, connected.");
   await adminPage.getByRole("button", { name: "Save section", exact: true }).click();
   await expect(adminPage.getByRole("status")).toHaveText("Section saved.");
-  await page.goto(origin);
+  await page.goto(origin + "/services");
   const featureSlider = page.locator(".home-service-features:visible");
   await expect(featureSlider.locator(".feature-service-tabs button")).toHaveCount(4);
   for (let group = 0; group < 4; group++) {
@@ -473,7 +474,7 @@ async function main() {
   await expect(adminPage.getByRole("status")).toHaveText("Section saved.");
   assert.deepEqual(await db.collection("sections").findOne({ page: homePage!._id, type: "service-showcase" }), showcaseBeforeFeatureEdit);
   await page.setViewportSize({ width: 1440, height: 1100 });
-  // Home blog cards and full-article modal.
+  // Blog cards link to dedicated article pages.
   await adminPage.getByRole("tab", { name: "Blogs", exact: true }).click();
   await adminPage.getByLabel("Article title 1", { exact: true }).fill("A practical guide to your next website");
   await adminPage.getByLabel("Full article 1", { exact: true }).fill("A complete browser-test article.\n\nThis final paragraph must appear in the article popup.");
@@ -485,10 +486,10 @@ async function main() {
   await page.goto(origin);
   const blogs = page.locator(".home-blogs:visible"), faqs = page.locator(".home-faq:visible"), footer = page.locator(".home-footer:visible");
   await expect(blogs.locator(".home-blog-card")).toHaveCount(3);
-  await blogs.getByRole("button", { name: "Read more", exact: true }).first().click();
-  await expect(page.getByRole("dialog")).toContainText("This final paragraph must appear in the article popup.");
-  await page.keyboard.press("Escape"); await expect(page.getByRole("dialog")).not.toBeVisible();
-  await expect(blogs.getByRole("button", { name: "Read more", exact: true }).first()).toBeFocused();
+  await blogs.getByRole("link", { name: /Read more about/ }).first().click();
+  await expect(page.locator(".public-article-body")).toContainText("This final paragraph must appear in the article popup.");
+  await expect(page.locator(".related a").first()).toBeVisible();
+  await page.goto(origin);
   await blogs.getByRole("button", { name: "All articles", exact: true }).click();
   await expect(blogs.locator(".home-blog-card")).toHaveCount(4);
   await blogs.getByRole("button", { name: "Show fewer articles", exact: true }).click();
@@ -508,7 +509,7 @@ async function main() {
   await expect(faqs.locator("details[open]")).toHaveCount(1);
   await expect(faqs.locator("details").first()).not.toHaveAttribute("open", "");
   await faqs.getByRole("button", { name: "More questions", exact: true }).click();
-  await expect(faqs.locator("details")).toHaveCount(8);
+  await expect(faqs.locator("details")).toHaveCount(11);
   await faqs.getByRole("button", { name: "Show fewer questions", exact: true }).click();
   await expect(faqs.locator("details")).toHaveCount(5);
   await faqs.locator("summary").first().focus(); await page.keyboard.press("Enter");
@@ -591,11 +592,24 @@ async function main() {
   await expect(page.locator(".home-ctas a").first()).toHaveText("Start a conversation");
   await expect(page.locator(".home-offer-percent").first()).toHaveText("25%");
   await expect(page.locator(".home-hero .home-dashboard-image:visible")).toBeVisible();
+  const dashboardImage = page.locator(".home-hero .home-dashboard-image:visible");
+  await dashboardImage.scrollIntoViewIfNeeded();
+  await expect(dashboardImage).toHaveAttribute("src", /^\/api\/media\//);
   const imageURL = await page.locator(".home-hero .home-dashboard-image:visible").getAttribute("src");
   assert.ok(imageURL?.startsWith("/api/media/"));
   assert.equal((await context.request.get(origin + imageURL)).status(), 200);
   assert.ok(await db.collection("audit_logs").countDocuments({ action: "home.update", user: userId }));
   const csrf = (await (await admin.request.get(origin + "/api/admin/auth/csrf")).json()).csrf;
+  const lead = {name:"Preview", email:"preview@example.org", service:"Website Development", message:"Please discuss our website project.", company:"Test fixture", timeline:"Next quarter", website:""};
+  const sendLead = (data:typeof lead) => context.request.post(origin + "/api/leads", {data,headers:{origin}});
+  assert.equal((await sendLead({...lead,website:"spam"})).status(),400);
+  assert.equal((await sendLead({...lead,message:"short"})).status(),400);
+  for (let i=0;i<4;i++) assert.equal((await sendLead(lead)).status(),201);
+  assert.equal((await sendLead(lead)).status(),429);
+  const saved = await db.collection("leads").findOne({email:lead.email});
+  assert.equal(saved?.company,lead.company);
+  assert.equal(saved?.timeline,lead.timeline);
+  assert.equal(saved?.website,undefined);
   const snapshot = await (await admin.request.get(origin + "/api/admin/home")).json();
   const mutate = (body: unknown) => admin.request.put(origin + "/api/admin/home", { headers: { origin, "x-csrf-token": csrf }, data: body });
   assert.equal((await mutate({ ...snapshot, hero: { ...snapshot.hero, buttons: [{ ...snapshot.hero.buttons[0], href: "javascript:alert(1)" }, snapshot.hero.buttons[1]] } })).status(), 400);
